@@ -11,17 +11,19 @@
 #include <lumen/lwp.h>
 #include <lumen/pal.h>
 #include "lvgl.h"
+#include <lumen/theme.h>
+#include "lvgl.h"
 #include "src/misc/cache/instance/lv_image_cache.h"
 
 #include <poll.h>
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Decoration metrics (placeholders until the design system lands in S3). */
-#define TITLE_H         32
+/* Decoration metrics (docs/design-system.md). */
+#define TITLE_H         LD_TITLEBAR_H
 #define GRAB_OUT        6     /* resize zone outside the frame */
 #define GRAB_IN         3     /* resize zone inside the frame */
-#define FRAME_RADIUS    10
+#define FRAME_RADIUS    LD_RADIUS_WINDOW
 #define MIN_W           160
 #define MIN_H           80
 #define SNAP_EDGE       3     /* pointer within this many px of an output edge snaps while dragging */
@@ -115,7 +117,7 @@ struct comp_window {
     uint32_t cursor_shape;
     uint64_t mru;                    /* focus order */
     /* scene */
-    lv_obj_t *frame, *titlebar, *title_label, *btn_min, *btn_max, *btn_close, *content;
+    lv_obj_t *frame, *titlebar, *wick, *title_label, *btn_min, *btn_max, *btn_close, *content;
     lv_draw_buf_t *surface;
 };
 
@@ -195,6 +197,8 @@ void window_ack(comp_window *w, uint32_t serial);
 void window_configure(comp_window *w, int32_t x, int32_t y, uint32_t width, uint32_t height);
 void window_send_states(comp_window *w);
 void window_update_decoration(comp_window *w);
+void comp_theme_changed(void *unused);  /* restyle chrome after lumen_theme_set */
+void output_style(comp_output *o);
 void window_move_to(comp_window *w, int32_t x, int32_t y);
 void window_place_frame(comp_window *w);
 bool window_visible(const comp_window *w);

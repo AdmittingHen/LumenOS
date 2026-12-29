@@ -12,7 +12,13 @@ $(BUILD)/tests/unit/test_printk: $(ROOT)/tests/unit/test_printk.c $(ROOT)/core/k
 	@echo "  CC      tests/unit/test_printk"
 	@$(CC) $(HOST_CFLAGS) $(HOST_SAN) -DLUMEN_HOSTED_TEST -I$(ROOT)/core/kernel/include $^ -o $@
 
-$(BUILD)/tests/unit/%: $(ROOT)/tests/unit/%.c $(UNIT_LIBS)
+$(BUILD)/tests/unit/%: $(ROOT)/tests/unit/%.c $(UNIT_LIBS) $(wildcard $(ROOT)/shared/include/lumen/*.h)
 	@mkdir -p $(dir $@)
 	@echo "  CC      tests/unit/$*"
 	@$(CC) $(HOST_CFLAGS) $(HOST_SAN) $(SHARED_INC) -I$(ROOT)/tests $< $(UNIT_LIBS) -lm -o $@
+
+# test_appearance links libtheme; only appearance.o is pulled from the archive, so no LVGL is needed.
+$(BUILD)/tests/unit/test_appearance: $(ROOT)/tests/unit/test_appearance.c $(LIBTHEME_SAN_LIB) $(UNIT_LIBS) $(wildcard $(ROOT)/shared/include/lumen/*.h)
+	@mkdir -p $(dir $@)
+	@echo "  CC      tests/unit/test_appearance"
+	@$(CC) $(HOST_CFLAGS) $(HOST_SAN) $(SHARED_INC) -I$(ROOT)/tests $< $(LIBTHEME_SAN_LIB) $(UNIT_LIBS) -lm -o $@

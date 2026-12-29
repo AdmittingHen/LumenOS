@@ -22,7 +22,7 @@ sys.modules["qemu_test"] = qt
 spec.loader.exec_module(qt)
 
 BLUE, ORANGE, GREEN, MAGENTA = (0x2E, 0x6B, 0xE6), (0xE6, 0xA1, 0x2E), (0x30, 0xA0, 0x50), (0xA0, 0x30, 0x70)
-TITLE_H = 32
+TITLE_H = 40  # replaced by the compositor's reported value at startup
 OUT_W, OUT_H = 1280, 800
 TILE_LEFT, TILE_RIGHT, TILE_TOP_LEFT, TILE_MAXIMIZED = 1, 2, 5, 9
 STATE_ACTIVATED, STATE_MAXIMIZED = 1, 2
@@ -128,17 +128,19 @@ def content_point(w, fx=0.1, fy=0.1):
 
 
 def main():
-    global current, SCREENS
+    global current, SCREENS, TITLE_H
     comp_bin, demo, SCREENS = sys.argv[1], sys.argv[2], sys.argv[3]
     os.makedirs(SCREENS, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="comp-test-")
     sock, ctl_path = f"{tmp}/compositor.sock", f"{tmp}/control.sock"
     log = open(f"{tmp}/compositor.log", "w")
-    env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")  # BLOCKER-01 (LVGL client only)
+    env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0",  # BLOCKER-01 (LVGL client only)
+               LUMEN_THEME="warm", LUMEN_ACCENT="amber", XDG_CONFIG_HOME=tmp)  # hermetic appearance
     comp = subprocess.Popen([comp_bin, "--pal", f"outputs={OUT_W}x{OUT_H}", "--socket", sock, "--control", ctl_path,
                              "--exec", demo], stderr=log, env=env)
     try:
         c = Ctl(ctl_path)
+        TITLE_H = c.state()["title_h"]
         current = "startup"
         check(c.wait(lambda ws: {"Alpha", "Beta"} <= set(ws) and all(ws[t]["mapped"] and ws[t]["pending"] == 0
                                                                       for t in ("Alpha", "Beta")), 15, "both windows"),
@@ -148,6 +150,25 @@ def main():
         check(a["w"] == 400 and a["h"] == 300 and b["w"] == 360 and b["h"] == 240, f"requested sizes kept: {a} {b}")
         check(a["focused"] and a["states"] & STATE_ACTIVATED, "last mapped window is focused and activated")
         img = c.shot("01-startup")
+
+        current = "design system: wick, title bar, live theme switching"
+        check(TITLE_H == 40, f"title bar height follows the design tokens ({TITLE_H})")
+        wick = lambda w: (w["x"] + w["w"] // 2, w["y"] - TITLE_H + 1)
+        bar = lambda w: (w["x"] + 30, w["y"] - TITLE_H // 2)
+        AMBER, SKY, PAPER, INK = (0xF2, 0xA1, 0x2A), (0x7A, 0xA7, 0xFF), (0xF7, 0xF5, 0xF0), (0x10, 0x13, 0x2A)
+        check(near(px(img, *wick(a)), AMBER, 20), f"the focused window carries the amber wick {px(img, *wick(a))}")
+        check(near(px(img, *bar(a)), PAPER, 6), f"Warm title bar is paper {px(img, *bar(a))}")
+        bx, by = wick(b)
+        if not (a["x"] - 10 <= bx <= a["x"] + a["w"] + 10 and a["y"] - TITLE_H - 10 <= by <= a["y"] + a["h"]):
+            check(not near(px(img, bx, by), AMBER, 40), "an inactive window has no wick")
+        check(c.cmd("appearance dark sky") == "ok", "appearance command")
+        img = c.shot("01b-dark-sky")
+        check(near(px(img, *wick(a)), SKY, 20), f"the wick follows the accent {px(img, *wick(a))}")
+        check(near(px(img, *bar(a)), INK, 6), f"Dark title bar is ink {px(img, *bar(a))}")
+        check(json.loads(c.cmd("appearance")) == {"theme": "dark", "accent": "sky"}, "appearance reports the switch")
+        c.cmd("appearance warm amber")
+        img = c.shot("01c-warm-again")
+        check(near(px(img, *wick(a)), AMBER, 20), "switching back restores the amber wick")
         check(near(px(img, *content_point(a)), BLUE), f"Alpha content is blue: {px(img, *content_point(a))}")
         check(not near(px(img, *title_point(a)), BLUE) and px(img, *title_point(a)) != px(img, 5, 5),
               "Alpha has a title bar")

@@ -12,6 +12,7 @@
 //   type TEXT                    type printable ASCII (shift is added where needed)
 //   sync                         render every output now
 //   screenshot PATH [OUTPUT_ID]  write an output to PNG (after rendering)
+//   appearance [THEME [ACCENT]]   switch theme/accent live (warm|light|dark, amber|sky|...); no args: report
 //   quit
 // Every command answers one line: "ok", "error <reason>", or JSON.
 #define _GNU_SOURCE
@@ -212,6 +213,22 @@ static void run(int fd, char *line)
         }
         return reply(fd, "error no such output");
     }
+    if (!strcmp(cmd, "appearance")) {
+        lumen_appearance a = lumen_theme_appearance();
+        if (a1) {
+            int t = lumen_theme_from_id(a1), c = a2 ? lumen_accent_from_id(a2) : (int)a.accent;
+            if (t < 0 || c < 0)
+                return reply(fd, "error unknown theme or accent");
+            a.theme = (lumen_theme_id)t;
+            a.accent = (lumen_accent_id)c;
+            lumen_theme_set(&a);
+            return reply(fd, "ok");
+        }
+        char j[128];
+        snprintf(j, sizeof(j), "{\"theme\":\"%s\",\"accent\":\"%s\"}", LUMEN_THEME_IDS[a.theme],
+                 LUMEN_ACCENTS[a.accent].id);
+        return reply(fd, j);
+    }
     if (!strcmp(cmd, "quit")) {
         C.quit = true;
         return reply(fd, "ok");
@@ -249,9 +266,9 @@ static void run(int fd, char *line)
         }
         fputc(']', f);
     } else if (!strcmp(cmd, "state")) {
-        fprintf(f, "{\"desktop\":%d,\"desktops\":%d,\"focused\":%u,\"pointer\":[%d,%d],\"grab\":%d,\"menu\":%s,\"cursor\":%u}",
+        fprintf(f, "{\"desktop\":%d,\"desktops\":%d,\"focused\":%u,\"pointer\":[%d,%d],\"grab\":%d,\"menu\":%s,\"cursor\":%u,\"title_h\":%d}",
                 C.desktop, C.ndesktops, C.focused ? C.focused->gid : 0, C.px, C.py, C.grab, C.menu ? "true" : "false",
-                C.cursor_shape);
+                C.cursor_shape, TITLE_H);
     } else {
         fclose(f);
         free(out);

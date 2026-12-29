@@ -62,3 +62,16 @@ Format: date — decision — alternatives — reason. Newest at the bottom.
   boot glow and the name. Contrast measured to WCAG AA. Sent to Ben for review before the theme is applied.
 - 2026-12-29 — **Fonts are fetched as release archives pinned by SHA-256** (`tools/fetch-deps.sh`). — Git clones. —
   The font repositories are very large; the release zips are small and stable.
+- 2026-12-29 — **Design review (Ben): Amber default accent with more options; Dark, Light and Warm themes; keep the
+  wick.** Six accents (Amber, Sky, Jade, Violet, Rose, Graphite). Warm is the default theme (the signature look);
+  Light is a neutral cool grey. Twilight deferred. Brand surfaces (lantern, boot glow) stay amber.
+- 2026-12-29 — **Palettes are base theme + accent, composed at runtime** (`lumen_palette_make`). — 18 hand-written
+  palettes. — Fewer values to keep consistent; a unit test checks contrast for every combination, and it caught
+  hover states on white-text accents that were too light (fixed: those hovers go darker).
+- 2026-12-29 — **libtheme is shared by libui and the compositor; the compositor styles its chrome explicitly** from
+  the palette instead of installing the LVGL theme on outputs. — Theme everything. — Window frames are plain objects
+  whose padding and size are geometry; theme padding would break layout.
+- 2026-12-29 — **Default LVGL buttons are the primary (accent) button**; `lumen_button_variant()` gives secondary,
+  ghost and destructive. — Default secondary. — Matches LVGL's convention, so third-party LVGL code looks right.
+- 2026-12-29 — **Appearance lives in `$XDG_CONFIG_HOME/lumen/appearance.conf`, with env overrides**; live switching
+  through `lumen_theme_set` (compositor: `appearance` control command). Bus broadcast of changes comes with S4.

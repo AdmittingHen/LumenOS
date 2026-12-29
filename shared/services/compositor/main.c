@@ -170,6 +170,8 @@ int main(int argc, char **argv)
     }
     lv_init();
     lv_tick_set_cb(comp_now_ms);
+    lumen_theme_init(NULL);
+    lumen_theme_on_change(comp_theme_changed, NULL);
     if (outputs_init() <= 0) {
         comp_log("no outputs");
         return 1;

@@ -6,13 +6,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Placeholder decoration palette (S3 replaces it with the design system). */
-#define COL_FRAME_ACTIVE   0x262D4A
-#define COL_FRAME_INACTIVE 0x1C2138
-#define COL_BORDER_ACTIVE  0x4A5688
-#define COL_BORDER_INACTIVE 0x323A5C
-#define COL_TITLE_ACTIVE   0xE8EBF5
-#define COL_TITLE_INACTIVE 0x8C93B0
+/* Decorations follow docs/design-system.md: the title bar is part of the window (same colour as its
+ * background), the active window carries the wick (a short accent bar at the top centre) and a deeper shadow,
+ * and the buttons are monochrome glyphs in rounded-square hit targets. */
+#define BTN_SIZE 28
+#define BTN_GAP  4
 
 static void button_event(lv_event_t *e);
 
@@ -49,22 +47,43 @@ void window_apply_visibility(comp_window *w)
         lv_obj_add_flag(w->frame, LV_OBJ_FLAG_HIDDEN);
 }
 
+/* Glyph colour lives on the button (the label inherits it) so hover/pressed states can change it. */
+static void style_button(lv_obj_t *b, bool close, bool active)
+{
+    const lumen_palette *p = lumen_theme_palette();
+    lv_obj_set_style_text_color(b, lumen_c(active ? p->text2 : p->text3), 0);
+    lv_obj_set_style_bg_color(b, lumen_c(close ? p->danger : p->hover), LV_STATE_HOVERED);
+    lv_obj_set_style_bg_color(b, lumen_c(close ? lumen_mix(p->danger, p->dark ? 0xFFFFFF : 0, 16) : p->sunken),
+                              LV_STATE_PRESSED);
+    if (close) {
+        lv_obj_set_style_text_color(b, lumen_c(p->on_danger), LV_STATE_HOVERED);
+        lv_obj_set_style_text_color(b, lumen_c(p->on_danger), LV_STATE_PRESSED);
+    }
+}
+
 static lv_obj_t *make_button(comp_window *w, const char *symbol, uint32_t action)
 {
     lv_obj_t *b = lv_button_create(w->titlebar);
-    lv_obj_set_size(b, 24, 24);
-    lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_shadow_width(b, 0, 0);
-    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0);
-    lv_obj_set_style_bg_opa(b, LV_OPA_30, LV_STATE_PRESSED);
-    lv_obj_set_style_bg_color(b, lv_color_hex(action == BTN_CLOSE ? 0xFF5A5A : 0xFFFFFF), LV_STATE_PRESSED);
-    lv_obj_set_style_pad_all(b, 0, 0);
+    lv_obj_remove_style_all(b);
+    lv_obj_set_size(b, BTN_SIZE, BTN_SIZE);
+    lv_obj_set_style_radius(b, LD_RADIUS_SMALL, 0);
+    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, LV_STATE_HOVERED);
+    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, LV_STATE_PRESSED);
+    style_button(b, action == BTN_CLOSE, false);
     lv_obj_t *l = lv_label_create(b);
     lv_label_set_text(l, symbol);
     lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);
-    lv_obj_set_style_text_color(l, lv_color_hex(COL_TITLE_INACTIVE), 0);
     lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_center(l);
+    if (action == BTN_MAX) { // a square glyph (smaller while maximized), drawn instead of a font symbol
+        lv_obj_t *sq = lv_obj_create(b);
+        lv_obj_remove_style_all(sq);
+        lv_obj_remove_flag(sq, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_set_size(sq, 10, 10);
+        lv_obj_set_style_border_width(sq, 2, 0);
+        lv_obj_set_style_radius(sq, 2, 0);
+        lv_obj_center(sq);
+    }
     lv_obj_set_user_data(b, (void *)(uintptr_t)(((uint64_t)w->gid << 8) | action));
     lv_obj_add_event_cb(b, button_event, LV_EVENT_CLICKED, NULL);
     return b;
@@ -114,8 +133,9 @@ void window_place_frame(comp_window *w)
         lv_obj_set_width(w->title_label, (int32_t)w->w > 140 ? (int32_t)w->w - 140 : 20);
         lv_obj_align(w->title_label, LV_ALIGN_CENTER, 0, 0);
         lv_obj_align(w->btn_close, LV_ALIGN_RIGHT_MID, -6, 0);
-        lv_obj_align(w->btn_max, LV_ALIGN_RIGHT_MID, -34, 0);
-        lv_obj_align(w->btn_min, LV_ALIGN_RIGHT_MID, -62, 0);
+        lv_obj_align(w->btn_max, LV_ALIGN_RIGHT_MID, -6 - (BTN_SIZE + BTN_GAP), 0);
+        lv_obj_align(w->btn_min, LV_ALIGN_RIGHT_MID, -6 - 2 * (BTN_SIZE + BTN_GAP), 0);
+        lv_obj_align(w->wick, LV_ALIGN_TOP_MID, 0, 0);
     } else {
         lv_obj_add_flag(w->titlebar, LV_OBJ_FLAG_HIDDEN);
     }
@@ -126,21 +146,34 @@ void window_update_decoration(comp_window *w)
     bool active = C.focused == w;
     bool deco = !w->fullscreen;
     bool tiled = w->tile != TILE_NONE;
-    lv_obj_set_style_bg_color(w->frame, lv_color_hex(active ? COL_FRAME_ACTIVE : COL_FRAME_INACTIVE), 0);
-    lv_obj_set_style_border_color(w->frame, lv_color_hex(active ? COL_BORDER_ACTIVE : COL_BORDER_INACTIVE), 0);
+    const lumen_palette *p = lumen_theme_palette();
+    lv_obj_set_style_bg_color(w->frame, lumen_c(p->bg), 0);
+    lv_obj_set_style_border_color(w->frame, lumen_c(active ? lumen_mix(p->border, p->text3, 25) : p->border), 0);
     lv_obj_set_style_border_width(w->frame, deco ? 1 : 0, 0);
     lv_obj_set_style_radius(w->frame, deco && !tiled ? FRAME_RADIUS : 0, 0);
-    lv_obj_set_style_shadow_width(w->frame, deco ? (active ? 36 : 18) : 0, 0);
-    lv_obj_set_style_shadow_opa(w->frame, active ? LV_OPA_50 : LV_OPA_30, 0);
-    lv_obj_set_style_text_color(w->title_label, lv_color_hex(active ? COL_TITLE_ACTIVE : COL_TITLE_INACTIVE), 0);
+    if (deco)
+        lumen_style_elevation(w->frame, active ? 3 : 2, 0);
+    else
+        lv_obj_set_style_shadow_width(w->frame, 0, 0);
+    lv_obj_set_style_bg_color(w->wick, lumen_c(p->accent), 0);
+    if (active && deco)
+        lv_obj_remove_flag(w->wick, LV_OBJ_FLAG_HIDDEN);
+    else
+        lv_obj_add_flag(w->wick, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_style_text_color(w->title_label, lumen_c(active ? p->text : p->text3), 0);
+    lv_obj_set_style_text_font(w->title_label, lumen_fonts_get()->body_strong, 0);
     char text[300];
     snprintf(text, sizeof(text), "%s%s", w->title[0] ? w->title : (w->client->app_id[0] ? w->client->app_id : "Window"),
              w->client->unresponsive ? " (Not Responding)" : "");
     lv_label_set_text(w->title_label, text);
     lv_obj_set_style_image_opa(w->content, w->client->unresponsive ? LV_OPA_50 : LV_OPA_COVER, 0);
-    lv_label_set_text(lv_obj_get_child(w->btn_max, 0), w->tile == TILE_MAXIMIZED ? LV_SYMBOL_DOWN : LV_SYMBOL_UP);
+    lv_obj_t *sq = lv_obj_get_child(w->btn_max, 1);
+    int32_t side = w->tile == TILE_MAXIMIZED ? 8 : 10;
+    lv_obj_set_size(sq, side, side);
+    lv_obj_center(sq);
+    lv_obj_set_style_border_color(sq, lumen_c(active ? p->text2 : p->text3), 0);
     for (lv_obj_t *b = w->btn_min; b; b = b == w->btn_min ? w->btn_max : b == w->btn_max ? w->btn_close : NULL)
-        lv_obj_set_style_text_color(lv_obj_get_child(b, 0), lv_color_hex(active ? COL_TITLE_ACTIVE : COL_TITLE_INACTIVE), 0);
+        style_button(b, b == w->btn_close, active);
 }
 
 void window_set_output(comp_window *w, comp_output *o)
@@ -172,8 +205,6 @@ comp_window *window_create(comp_client *c, const lwp_msg *m)
     lv_obj_remove_flag(w->frame, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_pad_all(w->frame, 0, 0);
     lv_obj_set_style_clip_corner(w->frame, true, 0);
-    lv_obj_set_style_shadow_offset_y(w->frame, 6, 0);
-    lv_obj_set_style_shadow_color(w->frame, lv_color_hex(0x000000), 0);
     lv_obj_add_flag(w->frame, LV_OBJ_FLAG_HIDDEN); // shown on the first commit
     w->titlebar = lv_obj_create(w->frame);
     lv_obj_remove_style_all(w->titlebar);
@@ -182,10 +213,15 @@ comp_window *window_create(comp_client *c, const lwp_msg *m)
     w->title_label = lv_label_create(w->titlebar);
     lv_label_set_long_mode(w->title_label, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_style_text_align(w->title_label, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(w->title_label, &lv_font_montserrat_14, 0);
     lv_obj_remove_flag(w->title_label, LV_OBJ_FLAG_CLICKABLE);
+    w->wick = lv_obj_create(w->titlebar);
+    lv_obj_remove_style_all(w->wick);
+    lv_obj_remove_flag(w->wick, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_size(w->wick, LD_WICK_W, LD_WICK_H);
+    lv_obj_set_style_bg_opa(w->wick, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(w->wick, 2, 0);
     w->btn_min = make_button(w, LV_SYMBOL_MINUS, BTN_MIN);
-    w->btn_max = make_button(w, LV_SYMBOL_UP, BTN_MAX);
+    w->btn_max = make_button(w, "", BTN_MAX);
     w->btn_close = make_button(w, LV_SYMBOL_CLOSE, BTN_CLOSE);
     w->content = lv_image_create(w->frame);
     lv_obj_remove_flag(w->content, LV_OBJ_FLAG_CLICKABLE);

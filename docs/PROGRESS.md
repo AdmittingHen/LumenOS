@@ -25,7 +25,7 @@ Last updated: 2026-12-29.
       focus/stacking, placement, maximize, quick tiling (keys + edge snap), desktops, window menu, Alt+Tab, minimize,
       fullscreen, keep-above, pings; scripted test with screenshots (docs/compositor.md)
 - [ ] S2b effects/overview
-- [ ] S3 Design system + theme — [x] docs/design-system.md v0.1 + rendered style sheet (awaiting review)  [ ] libui theme  [ ] compositor decorations  - [ ] S4 Shell UI  - [ ] S4b Launcher search + indexer
+- [x] S3 Design system + theme — design-system.md v0.2 (reviewed), tokens (3 themes × 6 accents, contrast-tested), libtheme (appearance settings, Inter/JetBrains Mono, LVGL theme, live switching), libui themed, compositor chrome (integrated title bars, the wick, elevation, themed menu/snap/wallpaper), style sheet renderer
 - [ ] S4c Platform services  - [ ] S5 Apps first pass  - [ ] S6 System Settings
 - [ ] S7 Libraries — [x] libconf (with fuzzer)  [ ] libauth  [ ] liblumenfs  [ ] libfat  [ ] libgpt  [ ] libpkg  [ ] libhttp  - [ ] S8 Browser first pass
 - [ ] S9 Theming + icon set  - [ ] S10 App suite to full parity  - [ ] S11 Greeter  - [ ] S12 Polish

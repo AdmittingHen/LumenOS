@@ -6,8 +6,8 @@ LIBUI_SRCS    := $(wildcard $(ROOT)/shared/lib/libui/*.c)
 LIBUI_LIB     := $(BUILD)/host/lib/libui.a
 LIBUI_SAN_LIB := $(BUILD)/host-san/lib/libui.a
 LIBUI_CFLAGS  := $(HOST_CFLAGS) $(SHARED_INC) $(LVGL_INC)
-UI_APP_LIBS     := $(LIBUI_LIB) $(liblwp_LIB) $(LVGL_APP_LIB) -lpthread -lm
-UI_APP_SAN_LIBS := $(LIBUI_SAN_LIB) $(liblwp_SAN_LIB) $(LVGL_APP_LIB) -lpthread -lm
+UI_APP_LIBS     := $(LIBUI_LIB) $(LIBTHEME_LIB) $(libconf_LIB) $(liblwp_LIB) $(LVGL_APP_LIB) -lpthread -lm
+UI_APP_SAN_LIBS := $(LIBUI_SAN_LIB) $(LIBTHEME_SAN_LIB) $(libconf_SAN_LIB) $(liblwp_SAN_LIB) $(LVGL_APP_LIB) -lpthread -lm
 
 $(BUILD)/host/obj/libui/%.o: $(ROOT)/shared/lib/libui/%.c
 	@mkdir -p $(dir $@)

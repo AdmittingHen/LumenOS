@@ -63,11 +63,6 @@ int outputs_init(void)
 
         o->screen = lv_display_get_screen_active(o->disp);
         lv_obj_remove_flag(o->screen, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-        // Placeholder wallpaper (the wallpaper system arrives with the shell in S4).
-        lv_obj_set_style_bg_color(o->screen, lv_color_hex(0x10162C), 0);
-        lv_obj_set_style_bg_grad_color(o->screen, lv_color_hex(0x27305A), 0);
-        lv_obj_set_style_bg_grad_dir(o->screen, LV_GRAD_DIR_VER, 0);
-        lv_obj_set_style_bg_opa(o->screen, LV_OPA_COVER, 0);
         o->win_layer = plain_layer(o->screen);
         o->above_layer = plain_layer(o->screen);
         lv_obj_remove_flag(lv_display_get_layer_top(o->disp), LV_OBJ_FLAG_CLICKABLE);
@@ -75,12 +70,11 @@ int outputs_init(void)
 
         o->snap_preview = lv_obj_create(lv_display_get_layer_top(o->disp));
         lv_obj_remove_flag(o->snap_preview, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-        lv_obj_set_style_bg_color(o->snap_preview, lv_color_hex(0x6FA8FF), 0);
         lv_obj_set_style_bg_opa(o->snap_preview, LV_OPA_20, 0);
-        lv_obj_set_style_border_color(o->snap_preview, lv_color_hex(0x6FA8FF), 0);
         lv_obj_set_style_border_width(o->snap_preview, 2, 0);
-        lv_obj_set_style_radius(o->snap_preview, 12, 0);
+        lv_obj_set_style_radius(o->snap_preview, LD_RADIUS_WINDOW, 0);
         lv_obj_add_flag(o->snap_preview, LV_OBJ_FLAG_HIDDEN);
+        output_style(o);
 
         o->indev = lv_indev_create();
         lv_indev_set_type(o->indev, LV_INDEV_TYPE_POINTER);
@@ -89,6 +83,35 @@ int outputs_init(void)
         lv_indev_set_user_data(o->indev, o);
     }
     return C.noutputs;
+}
+
+/* Theme-dependent output styling. The wallpaper is a placeholder gradient until the shell's wallpaper
+ * system (S4) arrives. */
+void output_style(comp_output *o)
+{
+    const lumen_palette *p = lumen_theme_palette();
+    static const uint32_t wall[LUMEN_THEME_COUNT][2] = {
+        [LUMEN_THEME_WARM] = { LD_PAPER_200, LD_PAPER_400 },
+        [LUMEN_THEME_LIGHT] = { 0xE6E9F0, 0xC3C8D6 },
+        [LUMEN_THEME_DARK] = { 0x1A1F3D, LD_INK_950 },
+    };
+    lumen_theme_id t = lumen_theme_appearance().theme;
+    lv_obj_set_style_bg_color(o->screen, lumen_c(wall[t][0]), 0);
+    lv_obj_set_style_bg_grad_color(o->screen, lumen_c(wall[t][1]), 0);
+    lv_obj_set_style_bg_grad_dir(o->screen, LV_GRAD_DIR_VER, 0);
+    lv_obj_set_style_bg_opa(o->screen, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(o->snap_preview, lumen_c(p->accent), 0);
+    lv_obj_set_style_border_color(o->snap_preview, lumen_c(p->accent), 0);
+}
+
+void comp_theme_changed(void *unused)
+{
+    (void)unused;
+    menu_close();
+    for (int i = 0; i < C.noutputs; i++)
+        output_style(&C.outputs[i]);
+    for (comp_window *w = C.windows; w; w = w->next)
+        window_update_decoration(w);
 }
 
 comp_output *output_at(int32_t gx, int32_t gy)

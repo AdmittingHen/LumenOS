@@ -1,7 +1,7 @@
 # Lumen design system — v0.1 (draft for review)
 
 Lumen's own visual identity (PLAN.md §5.11). Plasma's layout and features, none of Breeze's look, and
-deliberately unlike Windows, macOS and GNOME. The rendered style sheet is [images/lumen-stylesheet-v0.1.png](images/lumen-stylesheet-v0.1.png) (regenerate: `build/design/stylesheet.png`
+deliberately unlike Windows, macOS and GNOME. The rendered style sheet is [images/lumen-stylesheet.png](images/lumen-stylesheet.png) (regenerate: `build/design/stylesheet.png`
 via `make stylesheet`), drawn by LVGL from the same tokens the theme code uses (`shared/include/lumen/design.h`).
 
 ## 1. Idea: ink and paper, lit by amber
@@ -36,8 +36,8 @@ Everyone else's default accent is blue (Breeze, Windows, macOS, GNOME); Lumen's 
 | Amber | 100 `#FFF1D6` · 200 `#FFDFA3` · 300 `#FFD27A` (glow) · 400 `#FFB84D` · 500 `#F2A12A` · 600 `#D98A0B` · 700 `#B86E00` · 800 `#9A5A00` |
 | Signals | Ember (danger) `#D63E43` / dark `#FF6B6F` · Copper (warning) `#E0702A` · Jade (success) `#2E9466` / `#4CC48D` · Sky (info) `#3B78E7` / `#7AA7FF` |
 
-### Roles (light / dark)
-| Role | Light | Dark | Use |
+### Roles (Warm / Dark, Amber accent)
+| Role | Warm | Dark | Use |
 |---|---|---|---|
 | `bg` | `#F7F5F0` | `#10132A` | window background, title bar |
 | `surface` | `#FFFFFF` | `#171B34` | cards, lists, fields |
@@ -54,13 +54,31 @@ Everyone else's default accent is blue (Breeze, Windows, macOS, GNOME); Lumen's 
 | `accent_tint` | `#FFF1D6` | `#3A3021` | selected row background |
 | `focus` | `#B86E00` | `#FFB84D` | focus ring |
 
-**Contrast (WCAG 2.2, measured):** text 15.8–17.2:1; secondary text ≥ 6.0:1; hints ≥ 3.7:1; accent text ≥ 5.0:1;
-text on accent 8.6–10.6:1; focus ring ≥ 3.6:1 against every surface; input outlines ≥ 3.5:1. Nothing relies on
-colour alone (selection also has the wick/indicator bar; errors have an icon).
+**Contrast (WCAG 2.x), enforced by `tests/unit/test_design.c` for every theme × accent:** text ≥ 7:1 on
+every surface, hover, sunken and selected fill; secondary text and accent text ≥ 4.5:1; hints, focus rings, input
+outlines and danger ≥ 3:1; text on accent and danger fills (all states) ≥ 4.5:1. Nothing relies on colour alone
+(selection also has the wick/indicator bar; errors have an icon).
 
 ### Themes
-**Lumen Light** (paper), **Lumen Dark** (ink), **Lumen Twilight** (ink shell — panel, menus, title bars — with
-light app content). The accent can be changed by the user; the default is Amber 500.
+A palette is a base theme plus an accent (`lumen_palette_make(theme, accent)` in `lumen/design.h`).
+
+| Theme | Character | bg / surface / sunken / border |
+|---|---|---|
+| **Lumen Warm** (default) | paper — the signature look | `#F7F5F0` / `#FFFFFF` / `#EFECE5` / `#E2DDD2` |
+| **Lumen Light** | neutral cool grey | `#F4F5F8` / `#FFFFFF` / `#EBEDF2` / `#DCDFE7` |
+| **Lumen Dark** | ink | `#10132A` / `#171B34` / `#0C0F22` / `#2C3256` |
+
+### Accents
+**Amber** (default), **Sky**, **Jade**, **Violet**, **Rose**, **Graphite**. Each has a tone for light themes and one
+for dark (accent, hover, pressed, accent text, on-accent, focus); the selected-row tint is mixed from the accent and
+the surface. On light themes Sky/Jade/Violet/Rose/Graphite carry white text, so their hover goes darker rather than
+lighter. The brand (lantern, boot glow) stays amber whatever accent is chosen.
+
+### Settings
+`[appearance] theme = warm|light|dark` and `accent = amber|sky|jade|violet|rose|graphite` in
+`$XDG_CONFIG_HOME/lumen/appearance.conf`; `$LUMEN_THEME` / `$LUMEN_ACCENT` override it. libtheme
+(`lumen/theme.h`) reads it, loads the fonts, and installs the LVGL theme; `lumen_theme_set()` switches live. The
+Settings app (S9) writes the file and broadcasts the change over the bus (S4).
 
 ## 4. Type
 
@@ -95,9 +113,8 @@ Inter (UI) and JetBrains Mono (code), both SIL OFL. Sizes are for 100 % scale.
 active states fill with `accent`. App icons are rounded squares (22 % radius) with a soft vertical gradient and
 a single white glyph. Icons are generated as SVG from a spec (`tools/icongen/`, S9).
 
-## 7. Open questions for review
+## 7. Review decisions (2026-12-29)
 
-1. Amber as the one accent — or keep amber for the brand (lantern, wick, boot) and default the accent to
-   something else?
-2. Warm paper light theme vs a neutral grey light theme.
-3. The wick on the active title bar — keep, make it subtler, or drop.
+1. Amber is the default accent, with more accent options → six accents.
+2. Three themes: Dark, Light (neutral) and Warm (paper).
+3. The wick stays.

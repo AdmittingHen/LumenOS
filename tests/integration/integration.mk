@@ -23,7 +23,7 @@ check-integration: $(INTEG_DEPS)
 LWP_DEMO_APP := $(INTEG_DIR)/lwp_demo_app
 LWP_SESSION_TEST := $(INTEG_DIR)/test_lwp_session
 
-$(LWP_DEMO_APP): $(ROOT)/tests/integration/lwp_demo_app.c $(LIBUI_SAN_LIB) $(liblwp_SAN_LIB) $(LVGL_APP_LIB)
+$(LWP_DEMO_APP): $(ROOT)/tests/integration/lwp_demo_app.c $(LIBUI_SAN_LIB) $(LIBTHEME_SAN_LIB) $(libconf_SAN_LIB) $(liblwp_SAN_LIB) $(LVGL_APP_LIB)
 	@mkdir -p $(dir $@)
 	@echo "  CCLD    tests/integration/lwp_demo_app"
 	@$(CC) $(HOST_CFLAGS) $(HOST_SAN) $(SHARED_INC) $(LVGL_INC) $< $(UI_APP_SAN_LIBS) -o $@

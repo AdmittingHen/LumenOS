@@ -9,13 +9,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define W 2000
+#define W 2960
 #define H 1640
 
 typedef struct fonts {
     const lv_font_t *display, *headline, *title, *body, *body_strong, *small, *small_strong, *caption, *mono;
 } fonts;
 static fonts F;
+static lumen_palette WARM, LIGHT, DARK;
 
 /* ---------------- helpers ---------------- */
 
@@ -112,7 +113,7 @@ static void center_text(lv_obj_t *parent, const char *s, const lv_font_t *font, 
 static void swatch_row(lv_obj_t *parent, int32_t x, int32_t y, const char *name, const uint32_t *colors,
                        const char *const *labels, int n)
 {
-    text(parent, name, F.small_strong, LUMEN_LIGHT.text2, x, y + 18);
+    text(parent, name, F.small_strong, WARM.text2, x, y + 18);
     for (int i = 0; i < n; i++) {
         int32_t sx = x + 96 + i * 82;
         lv_obj_t *s = box(parent, sx, y, 74, 46, colors[i], 8);
@@ -120,16 +121,16 @@ static void swatch_row(lv_obj_t *parent, int32_t x, int32_t y, const char *name,
         lv_obj_set_style_border_opa(s, LV_OPA_10, 0);
         char hex[16];
         snprintf(hex, sizeof(hex), "#%06X", (unsigned)colors[i]);
-        text(parent, labels[i], F.caption, LUMEN_LIGHT.text, sx, y + 50);
-        text(parent, hex, F.caption, LUMEN_LIGHT.text3, sx, y + 64);
+        text(parent, labels[i], F.caption, WARM.text, sx, y + 50);
+        text(parent, hex, F.caption, WARM.text3, sx, y + 64);
     }
 }
 
 static void color_section(lv_obj_t *root)
 {
-    text(root, "Colour", F.title, LUMEN_LIGHT.text, 48, 150);
+    text(root, "Colour", F.title, WARM.text, 48, 150);
     text(root, "Ink and paper, lit by a single amber light. Amber marks focus, selection and the primary action.",
-         F.small, LUMEN_LIGHT.text2, 48, 180);
+         F.small, WARM.text2, 48, 180);
     static const uint32_t ink[] = { LD_INK_50, LD_INK_100, LD_INK_200, LD_INK_300, LD_INK_400, LD_INK_500,
                                     LD_INK_600, LD_INK_700, LD_INK_800, LD_INK_900, LD_INK_950 };
     static const char *ink_l[] = { "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950" };
@@ -145,17 +146,17 @@ static void color_section(lv_obj_t *root)
     swatch_row(root, 48, 394, "Amber", amber, amber_l, 8);
     swatch_row(root, 48, 484, "Signals", sig, sig_l, 4);
     // a note on contrast, next to the signals
-    text(root, "All text and focus colours meet WCAG AA in both themes (measured: text 15.8:1+, secondary 6:1+,",
-         F.small, LUMEN_LIGHT.text2, 480, 488);
-    text(root, "hints 3.7:1+, focus ring 3.6:1+, input outlines 3.5:1+). Text on amber is dark ink.", F.small,
-         LUMEN_LIGHT.text2, 480, 508);
+    text(root, "All text and focus colours meet WCAG AA in every theme and accent, enforced by a unit test (text 7:1+,",
+         F.small, WARM.text2, 480, 488);
+    text(root, "secondary 4.5:1+, hints, focus rings and input outlines 3:1+). Text on amber is dark ink.", F.small,
+         WARM.text2, 480, 508);
 }
 
 static void type_section(lv_obj_t *root)
 {
     int32_t x = 1080;
-    text(root, "Type", F.title, LUMEN_LIGHT.text, x, 150);
-    text(root, "Inter and JetBrains Mono (SIL OFL)", F.small, LUMEN_LIGHT.text2, x, 180);
+    text(root, "Type", F.title, WARM.text, x, 150);
+    text(root, "Inter and JetBrains Mono (SIL OFL)", F.small, WARM.text2, x, 180);
     struct {
         const lv_font_t *f;
         const char *sample, *meta;
@@ -172,8 +173,8 @@ static void type_section(lv_obj_t *root)
     int32_t y = 214;
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); i++) {
         int32_t lh = lv_font_get_line_height(rows[i].f);
-        text(root, rows[i].meta, F.caption, LUMEN_LIGHT.text3, x, y + (lh - lv_font_get_line_height(F.caption)) / 2);
-        lv_obj_t *s = text(root, rows[i].sample, rows[i].f, LUMEN_LIGHT.text, x + 250, y);
+        text(root, rows[i].meta, F.caption, WARM.text3, x, y + (lh - lv_font_get_line_height(F.caption)) / 2);
+        lv_obj_t *s = text(root, rows[i].sample, rows[i].f, WARM.text, x + 250, y);
         if (rows[i].f == F.caption)
             lv_obj_set_style_text_letter_space(s, 1, 0);
         y += lh + 10;
@@ -183,32 +184,60 @@ static void type_section(lv_obj_t *root)
 static void shape_section(lv_obj_t *root)
 {
     int32_t x = 48, y = 590;
-    text(root, "Space, shape and elevation", F.title, LUMEN_LIGHT.text, x, y);
+    text(root, "Space, shape and elevation", F.title, WARM.text, x, y);
     static const int sp[] = { 4, 8, 12, 16, 24, 32, 48, 64 };
     for (int i = 0; i < 8; i++) {
         int32_t bx = x + i * 78;
         box(root, bx, y + 40 + 64 - sp[i], sp[i], sp[i], LD_AMBER_300, 2);
         char t[8];
         snprintf(t, sizeof(t), "%d", sp[i]);
-        text(root, t, F.caption, LUMEN_LIGHT.text2, bx, y + 110);
+        text(root, t, F.caption, WARM.text2, bx, y + 110);
     }
     static const int rad[] = { 6, 8, 10, 12 };
     static const char *radl[] = { "6 small", "8 control", "10 card", "12 window" };
     for (int i = 0; i < 4; i++) {
         lv_obj_t *r = box(root, x + 660 + i * 100, y + 48, 72, 56, LD_PAPER_0, rad[i]);
         outline(r, LD_PAPER_400, 1);
-        text(root, radl[i], F.caption, LUMEN_LIGHT.text2, x + 660 + i * 100, y + 110);
+        text(root, radl[i], F.caption, WARM.text2, x + 660 + i * 100, y + 110);
     }
     for (int lvl = 0; lvl < 5; lvl++) {
         lv_obj_t *c = box(root, x + 1100 + lvl * 160, y + 40, 120, 64, LD_PAPER_0, 10);
-        elevate(c, &LUMEN_LIGHT, lvl);
+        elevate(c, &WARM, lvl);
         char t[8];
         snprintf(t, sizeof(t), "%d", lvl);
-        center_text(c, t, F.title, LUMEN_LIGHT.text2);
+        center_text(c, t, F.title, WARM.text2);
     }
     static const char *elev[] = { "flat", "card", "menu", "window", "dialog" };
     for (int lvl = 0; lvl < 5; lvl++)
-        text(root, elev[lvl], F.caption, LUMEN_LIGHT.text2, x + 1100 + lvl * 160, y + 110);
+        text(root, elev[lvl], F.caption, WARM.text2, x + 1100 + lvl * 160, y + 110);
+}
+
+static void accents_section(lv_obj_t *root)
+{
+    int32_t x = 1960, y = 150;
+    text(root, "Accents", F.title, WARM.text, x, y);
+    text(root, "Amber is the default. Every accent is contrast-checked on every theme (tests/unit/test_design.c).",
+         F.small, WARM.text2, x, y + 30);
+    const lumen_theme_id themes[3] = { LUMEN_THEME_WARM, LUMEN_THEME_LIGHT, LUMEN_THEME_DARK };
+    for (int t = 0; t < 3; t++) {
+        lumen_palette base = lumen_palette_make(themes[t], LUMEN_ACCENT_AMBER);
+        int32_t ry = y + 64 + t * 118;
+        lv_obj_t *band = box(root, x, ry, 960, 106, base.bg, 12);
+        outline(band, base.border, 1);
+        text(band, base.name + 6, F.small_strong, base.text2, 16, 8); /* "Warm", "Light", "Dark" */
+        for (int a = 0; a < LUMEN_ACCENT_COUNT; a++) {
+            lumen_palette p = lumen_palette_make(themes[t], (lumen_accent_id)a);
+            int32_t cx = 16 + a * 156;
+            box(band, cx + 34, 30, LD_WICK_W, LD_WICK_H, p.accent, 2); /* the wick */
+            lv_obj_t *b = box(band, cx, 42, 104, 30, p.accent, LD_RADIUS_CONTROL);
+            center_text(b, LUMEN_ACCENTS[a].name, F.small_strong, p.on_accent);
+            lv_obj_t *sw = box(band, cx + 112, 45, 36, 22, p.accent, LV_RADIUS_CIRCLE);
+            box(sw, 16, 2, 18, 18, 0xFFFFFF, LV_RADIUS_CIRCLE);
+            text(band, "Link text", F.caption, p.accent_text, cx, 80);
+            lv_obj_t *tint = box(band, cx + 64, 78, 84, 18, p.accent_tint, 5);
+            center_text(tint, "Selected", F.caption, p.text);
+        }
+    }
 }
 
 /* ---------------- a themed desktop with a window ---------------- */
@@ -420,7 +449,7 @@ static void panel(lv_obj_t *desk, const lumen_palette *p, int32_t cx, int32_t y)
 static void theme_panel(lv_obj_t *root, const lumen_palette *p, int32_t x, int32_t y, uint32_t desk_top,
                         uint32_t desk_bottom)
 {
-    text(root, p->name, F.title, LUMEN_LIGHT.text, x, y);
+    text(root, p->name, F.title, WARM.text, x, y);
     lv_obj_t *desk = box(root, x, y + 36, 920, 860, desk_top, 16);
     lv_obj_set_style_bg_grad_color(desk, lv_color_hex(desk_bottom), 0);
     lv_obj_set_style_bg_grad_dir(desk, LV_GRAD_DIR_VER, 0);
@@ -449,10 +478,10 @@ static void theme_panel(lv_obj_t *root, const lumen_palette *p, int32_t x, int32
 static void header(lv_obj_t *root)
 {
     lantern(root, 48, 40, 48);
-    text(root, "Lumen", F.display, LUMEN_LIGHT.text, 116, 36);
-    text(root, "Design system  ·  v0.1 draft for review", F.body, LUMEN_LIGHT.text2, 252, 54);
+    text(root, "Lumen", F.display, WARM.text, 116, 36);
+    text(root, "Design system  ·  v0.2  ·  three themes, six accents", F.body, WARM.text2, 252, 54);
     text(root, "Signature details:  the wick (amber bar on the active title bar)  ·  glow focus  ·  integrated title bars  ·  the lantern launcher",
-         F.small, LUMEN_LIGHT.text2, 48, 104);
+         F.small, WARM.text2, 48, 104);
 }
 
 /* ---------------- main ---------------- */
@@ -472,6 +501,9 @@ int main(int argc, char **argv)
         return 2;
     }
     const char *dir = argv[1];
+    WARM = lumen_palette_make(LUMEN_THEME_WARM, LUMEN_ACCENT_AMBER);
+    LIGHT = lumen_palette_make(LUMEN_THEME_LIGHT, LUMEN_ACCENT_AMBER);
+    DARK = lumen_palette_make(LUMEN_THEME_DARK, LUMEN_ACCENT_AMBER);
     lv_init();
     lv_display_t *disp = lv_display_create(W, H);
     lv_display_set_color_format(disp, LV_COLOR_FORMAT_XRGB8888);
@@ -498,8 +530,10 @@ int main(int argc, char **argv)
     color_section(root);
     type_section(root);
     shape_section(root);
-    theme_panel(root, &LUMEN_LIGHT, 48, 740, LD_PAPER_200, LD_PAPER_400);
-    theme_panel(root, &LUMEN_DARK, 1032, 740, 0x1A1F3D, LD_INK_950);
+    accents_section(root);
+    theme_panel(root, &WARM, 48, 740, LD_PAPER_200, LD_PAPER_400);
+    theme_panel(root, &LIGHT, 1016, 740, 0xE6E9F0, 0xC3C8D6);
+    theme_panel(root, &DARK, 1984, 740, 0x1A1F3D, LD_INK_950);
 
     lv_refr_now(disp);
     int rc = pngw_write_xrgb8888(argv[2], framebuffer, W, H, W * 4);

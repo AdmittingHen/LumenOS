@@ -12,6 +12,7 @@
 #define _GNU_SOURCE
 #include <lumen/ui.h>
 #include <lumen/keys.h>
+#include <lumen/theme.h>
 
 #include <errno.h>
 #include <poll.h>
@@ -505,6 +506,7 @@ ui_window *ui_window_create(const char *title, int32_t width, int32_t height, ui
     lv_display_set_color_format(w->disp, LV_COLOR_FORMAT_ARGB8888);
     lv_display_set_flush_cb(w->disp, flush_cb);
     lv_display_set_flush_wait_cb(w->disp, flush_wait_cb);
+    lumen_theme_apply(w->disp);
 
     lwp_msg m;
     lwp_msg_build(&m, LWP_CREATE_WINDOW, w->id, (uint32_t)width, (uint32_t)height, role ? role : LWP_ROLE_NORMAL,
@@ -670,6 +672,7 @@ int ui_init(const char *app_id)
         return -errno;
     lv_init();
     lv_tick_set_cb(tick_cb);
+    lumen_theme_init(NULL);
     app.initialized = true;
     lwp_msg m;
     lwp_msg_build(&m, LWP_HELLO, (uint32_t)LWP_VERSION, app_id ? app_id : "");
