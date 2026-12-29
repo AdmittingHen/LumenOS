@@ -39,3 +39,29 @@ if [ ! -f "$LIM/bin/limine" ] || [ ! -f "$LIM/bin/BOOTX64.EFI" ]; then
     make -j"$(nproc)" >/dev/null )
 fi
 echo "[deps] limine ready: $("$LIM/bin/limine" --version | head -1)"
+
+# --- Fonts (SIL Open Font License): release archives pinned by SHA-256, TTFs extracted to deps/src/fonts ---
+FONTS="$SRC/fonts"
+fetch_zip() { # name url sha256 member...
+  local name=$1 url=$2 sum=$3; shift 3
+  local zip="$SRC/$name.zip"
+  if [ ! -f "$zip" ] || [ "$(sha256sum "$zip" | cut -d' ' -f1)" != "$sum" ]; then
+    echo "[deps] fetching $name"
+    curl -sSLf -o "$zip" "$url"
+  fi
+  if [ "$(sha256sum "$zip" | cut -d' ' -f1)" != "$sum" ]; then
+    echo "[deps] ERROR: $name checksum mismatch" >&2; exit 1
+  fi
+  mkdir -p "$FONTS"
+  for m in "$@"; do unzip -o -j -q "$zip" "$m" -d "$FONTS"; done
+}
+fetch_zip inter https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip \
+  9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e \
+  extras/ttf/Inter-Regular.ttf extras/ttf/Inter-Medium.ttf extras/ttf/Inter-SemiBold.ttf \
+  extras/ttf/InterDisplay-SemiBold.ttf LICENSE.txt
+mv -f "$FONTS/LICENSE.txt" "$FONTS/Inter-LICENSE.txt"
+fetch_zip jetbrains-mono https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip \
+  6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf \
+  fonts/ttf/JetBrainsMono-Regular.ttf fonts/ttf/JetBrainsMono-Medium.ttf OFL.txt
+mv -f "$FONTS/OFL.txt" "$FONTS/JetBrainsMono-LICENSE.txt"
+echo "[deps] fonts ready: $(ls "$FONTS" | grep -c ttf) TTF files"

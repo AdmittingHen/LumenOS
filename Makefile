@@ -7,7 +7,7 @@ DEPS  := $(ROOT)/deps/src
 
 .DEFAULT_GOAL := help
 .PHONY: help all deps doctor host run-host core-iso run-core run-core-bios check check-quick \
-        check-unit check-host check-core check-integration check-fuzz clean distclean
+        check-unit check-host check-core check-integration check-fuzz stylesheet compositor clean distclean
 
 include mk/toolchain.mk
 include mk/lvgl.mk
@@ -19,6 +19,7 @@ include shared/pal/host-sdl/host.mk
 include shared/services/lbusd/lbusd.mk
 include shared/cli/lbusctl/lbusctl.mk
 include shared/services/compositor/compositor.mk
+include tools/stylesheet/stylesheet.mk
 include tests/unit/unit.mk
 include tests/integration/integration.mk
 include tests/fuzz/fuzz.mk

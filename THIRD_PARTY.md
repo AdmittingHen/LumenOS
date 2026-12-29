@@ -10,5 +10,8 @@ grows as dependencies from PLAN.md §3 are added.
 | [Limine](https://github.com/limine-bootloader/limine) | v12.12.0 | BSD-2-Clause | Bootloader (BIOS + UEFI) |
 | Limine boot protocol header (`limine.h`) | bundled with Limine 12.12.0 | 0BSD | Kernel ↔ bootloader interface |
 
-LVGL's bundled Montserrat fonts are under the SIL Open Font License 1.1; they are placeholders until
-the Lumen type system (PLAN.md §5.11, S3) lands.
+| [Inter](https://github.com/rsms/inter) | 4.1 | SIL OFL 1.1 | UI typeface (Regular, Medium, SemiBold, Display SemiBold) |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | 2.304 | SIL OFL 1.1 | Monospace typeface (terminal, editor, code) |
+
+LVGL's bundled Montserrat fonts are under the SIL Open Font License 1.1; they are fallbacks for builds without the
+TTF fonts (and the source of the symbol glyphs until the Lumen icon set lands in S9).

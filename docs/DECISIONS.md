@@ -56,3 +56,9 @@ Format: date — decision — alternatives — reason. Newest at the bottom.
   spanning comes with the multi-monitor work in S2b/B4 if needed.
 - 2026-12-29 — **Tests drive the compositor through a control socket** that only exists with `--control`. — Driving
   it over the Lumen Bus. — No daemon needed for compositor tests; the bus interface for the shell comes in S4.
+- 2026-12-29 — **Design system v0.1 "ink and paper, lit by amber"** (docs/design-system.md): warm paper / deep ink
+  neutrals, amber as the single accent, the wick, glow focus, integrated title bars, the lantern launcher; Inter +
+  JetBrains Mono. — A blue accent; neutral grey light theme. — Every other major desktop uses blue; amber ties to the
+  boot glow and the name. Contrast measured to WCAG AA. Sent to Ben for review before the theme is applied.
+- 2026-12-29 — **Fonts are fetched as release archives pinned by SHA-256** (`tools/fetch-deps.sh`). — Git clones. —
+  The font repositories are very large; the release zips are small and stable.

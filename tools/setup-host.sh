@@ -10,7 +10,7 @@ if command -v apt-get >/dev/null; then
   $SUDO env DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS update -qq
   $SUDO env DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y -qq --no-install-recommends clang lld llvm libclang-rt-dev nasm make python3 git \
     xorriso mtools qemu-system-x86 ipxe-qemu ovmf libsdl2-dev autoconf automake \
-    flex bison bc libelf-dev libssl-dev cpio libfuse3-dev meson ninja-build pkg-config xvfb musl-tools
+    flex bison bc libelf-dev libssl-dev cpio unzip curl libfuse3-dev meson ninja-build pkg-config xvfb musl-tools
 elif command -v dnf >/dev/null; then
   $SUDO dnf install -y clang lld llvm compiler-rt nasm make python3 git xorriso mtools \
     qemu-system-x86 edk2-ovmf SDL2-devel autoconf automake flex bison bc elfutils-libelf-devel \
