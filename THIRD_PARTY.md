@@ -16,3 +16,5 @@ grows as dependencies from PLAN.md §3 are added.
 LVGL's bundled Montserrat fonts are under the SIL Open Font License 1.1; they are fallbacks for builds without the
 TTF fonts (and the source of the symbol glyphs until the Lumen icon set lands in S9).
 | Monocypher | 4.0.2 | BSD-2-Clause OR CC0-1.0 (we use BSD-2-Clause) | https://github.com/LoupVaillant/Monocypher | Argon2id password hashing (libauth); later Ed25519, BLAKE2b, ChaCha20 |
+
+Host-only tools (never part of an OS image): `lumenfs-fuse` links the system's libfuse3 (LGPL-2.1, dynamic).

@@ -539,3 +539,14 @@ int lfs_set_label(lfs_fs *fs, const char *label)
     fs->sb_dirty = true;
     return lfs_commit(fs);
 }
+
+int lfs_set_default_data_mode(lfs_fs *fs, uint32_t mode)
+{
+    if (fs->rdonly)
+        return -EROFS;
+    if (mode != LFS_DATA_ORDERED && mode != LFS_DATA_JOURNAL)
+        return -EINVAL;
+    fs->sb.default_data_mode = mode;
+    fs->sb_dirty = true;
+    return lfs_commit(fs);
+}

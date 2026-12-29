@@ -67,6 +67,7 @@ typedef struct lfs_statfs {
 } lfs_statfs;
 int lfs_stat_fs(lfs_fs *fs, lfs_statfs *st);
 int lfs_set_label(lfs_fs *fs, const char *label);
+int lfs_set_default_data_mode(lfs_fs *fs, uint32_t mode); /* LFS_DATA_ORDERED / LFS_DATA_JOURNAL */
 
 /* ---------------- inodes ---------------- */
 

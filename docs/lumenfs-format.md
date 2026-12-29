@@ -238,5 +238,6 @@ are logged like metadata.
 ## 12. Annotated example
 
 Generated from `mkfs.lumenfs -L demo -U 00112233-4455-6677-8899-aabbccddeeff -S 0 img 16M`
-(the `-S 0` fixes the hash seed and timestamps so the dump is reproducible) by `lumenfs-debug --annotate img`.
-See `docs/lumenfs-example.txt`.
+(the `-S 0` fixes the hash seed and timestamps so the dump is reproducible) by `lumenfs-debug --annotate img`:
+[lumenfs-example.txt](lumenfs-example.txt) — superblock, group descriptor 0, both bitmaps, the root inode and the
+journal superblock, byte by byte with every field named. `make check` regenerates it and fails if it differs.

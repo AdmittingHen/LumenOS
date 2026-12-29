@@ -27,7 +27,7 @@ Last updated: 2026-12-29.
 - [ ] S2b effects/overview
 - [x] S3 Design system + theme — design-system.md v0.2 (reviewed), tokens (3 themes × 6 accents, contrast-tested), libtheme (appearance settings, Inter/JetBrains Mono, LVGL theme, live switching), libui themed, compositor chrome (integrated title bars, the wick, elevation, themed menu/snap/wallpaper), style sheet renderer
 - [ ] S4c Platform services  - [ ] S5 Apps first pass  - [ ] S6 System Settings
-- [ ] S7 Libraries — [x] libconf (with fuzzer)  [x] libauth (accounts, Argon2id, login checks, faillog, lsudo timestamps; 2 fuzzers)  [ ] liblumenfs  [ ] libfat  [ ] libgpt  [ ] libpkg  [ ] libhttp
+- [ ] S7 Libraries — [x] libconf (with fuzzer)  [x] libauth (accounts, Argon2id, login checks, faillog, lsudo timestamps; 2 fuzzers)  [x] liblumenfs (format 1.0, journaled implementation, fsck, tools, FUSE; crash test, fuzzer, POSIX suite — docs/lumenfs.md)  [ ] libfat  [ ] libgpt  [ ] libpkg  [ ] libhttp
 - [ ] S8 Browser first pass
 - [ ] S9 Theming + icon set  - [ ] S10 App suite to full parity  - [ ] S11 Greeter  - [ ] S12 Polish
 - [ ] Gate S
@@ -50,5 +50,5 @@ Last updated: 2026-12-29.
 - [ ] C5 Polish  - [ ] C6 Performance  - [ ] C7 Docs  - [ ] C9 Video + recorder  - [ ] C10 Secure Boot
 
 ## Next up
-S7: liblumenfs with the full §5.8 test program (unit tests, crash consistency, fsck fuzzing, POSIX semantics
-through `lumenfs-fuse`); then S4 (shell UI).
+S4 (shell UI) on the themed libui, per §13 (S7 is done for libconf, libauth, liblumenfs; the other S7 libraries
+follow later in the order).

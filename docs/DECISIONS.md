@@ -87,3 +87,21 @@ Format: date — decision — alternatives — reason. Newest at the bottom.
 - 2026-12-29 — **lsudo timestamps use CLOCK_BOOTTIME + boot id**, not wall-clock time. — mtime. — Changing the clock
   must not extend a timestamp, and a reboot must invalidate it.
 - 2026-12-29 — **Monocypher is built with its own flags (`-w`)**, outside our warning set, as third-party code.
+- 2026-12-29 — **LumenFS checkpoints every commit synchronously; transactions always start at log offset 1.** —
+  An asynchronous circular log. — Far simpler replay and space accounting; the format keeps `tail` so an async
+  writer can come later without a format change. Cost: three flushes per commit (group commit amortises).
+- 2026-12-29 — **No revoke records: blocks freed in a transaction are quarantined until it is checkpointed.** —
+  ext4-style revoke records. — With synchronous checkpoints the quarantine is one bitmap copy per touched group.
+- 2026-12-29 — **Directory hashing is SipHash-2-4 with a per-volume secret seed.** — An unkeyed hash. — Keyed
+  hashing makes collision attacks on large directories impractical; collisions are still handled (equal hashes stay
+  in one leaf).
+- 2026-12-29 — **Deletion reserve of 1/1024 of the volume (32–8192 blocks).** — ext4's 5% root reserve. — Only
+  deletion paths may use it; it guarantees space can always be freed. A root reserve is policy for later.
+- 2026-12-29 — **fsck repairs through the journal and rescans between phases; damaged trees are dropped, not
+  salvaged.** — Salvaging partial extent/directory trees. — Correct and simple first; files from a dropped directory
+  are reattached to /lost+found, so only the damaged node's own content is lost.
+- 2026-12-29 — **lumenfs-fuse pins every inode the kernel has looked up until FUSE forgets it.** — Only open files.
+  — The POSIX suite showed open() racing rename could find the old target freed; the Core and Linux drivers must
+  follow the same rule with their inode references.
+- 2026-12-29 — **Inode tables are zeroed at mkfs (no lazy init in 1.0).** — Lazy initialisation. — Every inode read
+  can verify a checksum or all-zeros; lazy init needs a high-water mark and is planned with the installer work.

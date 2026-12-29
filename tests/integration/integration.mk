@@ -45,3 +45,28 @@ check-integration: check-compositor
 check-compositor: $(COMP_HEADLESS_SAN_BIN) $(LWP_DEMO_APP)
 	@mkdir -p $(BUILD)/tests/screens
 	@python3 $(ROOT)/tests/integration/test_compositor.py $(COMP_HEADLESS_SAN_BIN) $(LWP_DEMO_APP) $(BUILD)/tests/screens
+
+# LumenFS (S7): the POSIX semantics suite through lumenfs-fuse.
+POSIX_SUITE := $(BUILD)/host/bin/posix_suite
+$(POSIX_SUITE): $(ROOT)/tests/posix/posix_suite.c
+	@mkdir -p $(dir $@)
+	@echo "  CCLD    posix_suite"
+	@$(CC) -std=gnu17 -O1 -g $(WARN) $(HOST_SAN) $< -lpthread -o $@
+check-integration: check-lumenfs-fuse
+check-lumenfs-fuse: $(LUMENFS_TOOL_BINS) $(LUMENFS_FUSE_BIN) $(POSIX_SUITE)
+	@$(ROOT)/tests/integration/test_lumenfs_fuse.sh $(BUILD)/host/bin
+
+# The annotated example in docs/lumenfs-format.md §12 must match what the tools produce.
+LUMENFS_EXAMPLE := $(ROOT)/docs/lumenfs-example.txt
+lumenfs-example: $(LUMENFS_TOOL_BINS)
+	@rm -f $(BUILD)/lumenfs-example.img
+	@$(BUILD)/host/bin/mkfs.lumenfs -q -L demo -U 00112233-4455-6677-8899-aabbccddeeff -S 0 $(BUILD)/lumenfs-example.img 16M
+	@$(BUILD)/host/bin/lumenfs-debug --annotate $(BUILD)/lumenfs-example.img > $(LUMENFS_EXAMPLE)
+	@echo "  GEN     docs/lumenfs-example.txt"
+check-integration: check-lumenfs-doc
+check-lumenfs-doc: $(LUMENFS_TOOL_BINS)
+	@rm -f $(BUILD)/lumenfs-example.img
+	@$(BUILD)/host/bin/mkfs.lumenfs -q -L demo -U 00112233-4455-6677-8899-aabbccddeeff -S 0 $(BUILD)/lumenfs-example.img 16M
+	@$(BUILD)/host/bin/lumenfs-debug --annotate $(BUILD)/lumenfs-example.img | diff -u $(LUMENFS_EXAMPLE) - >/dev/null \
+	    && echo "[TEST] integration.lumenfs_doc PASS" \
+	    || { echo "[TEST] integration.lumenfs_doc FAIL (run make lumenfs-example)"; exit 1; }

@@ -21,6 +21,7 @@ include shared/services/lbusd/lbusd.mk
 include shared/cli/lbusctl/lbusctl.mk
 include shared/services/compositor/compositor.mk
 include tools/stylesheet/stylesheet.mk
+include shared/cli/lumenfs/lumenfs.mk
 include tests/unit/unit.mk
 include tests/integration/integration.mk
 include tests/fuzz/fuzz.mk
@@ -38,7 +39,7 @@ help:
 	@echo "  check         every test available at this stage; check-quick for a fast subset"
 	@echo "  clean         remove build/"
 
-all: host core-iso $(LBUSD_BIN) $(LBUSCTL_BIN) compositor
+all: host core-iso $(LBUSD_BIN) $(LBUSCTL_BIN) compositor lumenfs-tools
 
 deps:
 	@$(ROOT)/tools/fetch-deps.sh

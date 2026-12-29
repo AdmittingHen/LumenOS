@@ -331,6 +331,48 @@ static void big_directory(void)
     free(a.names);
 }
 
+/* Grow and shrink directories through several tree levels with random names; check against a model. */
+static void dir_stress(void)
+{
+    BPI = 4096;
+    fresh(16384, LFS_DATA_ORDERED);
+    BPI = 0;
+    uint64_t d;
+    CHECK_EQ(lfs_mkdir(FS, LFS_ROOT_INO, "s", 0755, 0, 0, &d), 0);
+    enum { M = 6000 };
+    static bool present[M];
+    memset(present, 0, sizeof(present));
+    int count = 0;
+    char name[80];
+    for (int round = 0; round < 6; round++) {
+        int target = round % 2 == 0 ? M * 9 / 10 : M / 20; // fill up, then drain most of it
+        int guard = 0;
+        while ((round % 2 == 0 ? count < target : count > target) && guard++ < 200000) {
+            int i = (int)(rnd() % M);
+            snprintf(name, sizeof(name), "%d-%0*d", i, (int)(i % 40), 7); // varied lengths spread leaf sizes
+            if (round % 2 == 0 && !present[i]) {
+                CHECK_EQ(lfs_create(FS, d, name, S_IFREG | 0644, 0, 0, 0, NULL), 0);
+                present[i] = true;
+                count++;
+            } else if (round % 2 == 1 && present[i]) {
+                CHECK_EQ(lfs_unlink(FS, d, name), 0);
+                present[i] = false;
+                count--;
+            }
+        }
+        for (int i = 0; i < M; i += 7) {
+            snprintf(name, sizeof(name), "%d-%0*d", i, (int)(i % 40), 7);
+            uint64_t x;
+            CHECK_EQ(lfs_lookup(FS, d, name, &x) == 0, present[i]);
+        }
+        rd r = { calloc(M + 10, 32), 0, M + 10, 0 };
+        CHECK_EQ(lfs_readdir(FS, d, 0, rd_cb, &r), 0);
+        CHECK_EQ(r.n, count + 2);
+        free(r.names);
+        fsck_clean();
+    }
+}
+
 static void dirs_and_rename(void)
 {
     fresh(8192, LFS_DATA_ORDERED);
@@ -841,6 +883,7 @@ int main(void)
     RUN(file_model_journal);
     RUN(sparse_and_seek);
     RUN(big_directory);
+    RUN(dir_stress);
     RUN(dirs_and_rename);
     RUN(links_symlinks_special);
     RUN(xattrs);

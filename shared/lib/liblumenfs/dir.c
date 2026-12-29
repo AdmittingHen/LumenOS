@@ -463,6 +463,19 @@ static int collapse(lfs_fs *fs, lfs_inode *dir)
         dir->blocks--;
         DR(dir)->root = child;
         DR(dir)->depth--;
+        // The new root's leftmost path may carry real keys (it was a right-hand node): make them "minus infinity".
+        uint64_t blk = child;
+        for (int level = (int)DR(dir)->depth; level > 0; level--) {
+            lfs_buf *n;
+            if ((r = load(fs, blk, level, &n)) < 0)
+                return r;
+            if (rd64(n->data + LFS_DIR_HDR) != 0) {
+                wr64(n->data + LFS_DIR_HDR, 0);
+                lfs_bdirty(fs, n);
+            }
+            blk = rd64(n->data + LFS_DIR_HDR + 8);
+            lfs_brelse(fs, n);
+        }
     }
     return 0;
 }
