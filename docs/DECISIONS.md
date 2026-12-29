@@ -14,3 +14,6 @@ Format: date — decision — alternatives — reason. Newest at the bottom.
   `./bootstrap` only fetches from GitHub, so a source build works everywhere.
 - 2026-12-29 — The project owner asked Claude (Opus) to implement the plan directly instead of
   handing it to Sonnet. PLAN.md still describes the work for any implementer.
+- 2026-12-29 — CI step order for KVM: the udev rule is applied, but `/dev/kvm` only became writable by the time
+  the tests ran, so the harness detects KVM itself at run time (it did use KVM on `ubuntu-24.04`). — Failing the job
+  when KVM is missing. — GitHub does not officially support nested virtualization, so TCG must stay a working fallback.

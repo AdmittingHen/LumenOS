@@ -9,7 +9,8 @@ Last updated: 2026-12-29.
 - [x] 0.3 Build system; `make host` builds an LVGL window (host preview)
 - [x] 0.4 Test harness (`tools/qemu-test.py`): serial `[TEST]` protocol, isa-debug-exit, fw_cfg test mode,
       QMP screenshots with pixel checks, JUnit + Markdown reports; Core boots on UEFI + BIOS, 1–4 CPUs, v2 CPU model
-- [ ] 0.5 CI (`.github/workflows/ci.yml`) green on GitHub, license check in CI
+- [x] 0.5 CI (`.github/workflows/ci.yml`) green on GitHub (run 52557090262), license check in CI;
+      the QEMU suite ran with KVM on the GitHub runner
 
 ## Infrastructure (§2A)
 - [ ] Stage 1: `nightly.yml`, `release.yml`, GitHub Pages repo index
@@ -42,4 +43,4 @@ Last updated: 2026-12-29.
 - [ ] C5 Polish  - [ ] C6 Performance  - [ ] C7 Docs  - [ ] C9 Video + recorder  - [ ] C10 Secure Boot
 
 ## Next up
-0.5: confirm the first CI run is green, then S0 (Lumen Bus).
+S0 (Lumen Bus): wire format, `lbusd`, `liblbus`, `lbusctl`, activation, fuzzing.
