@@ -1,0 +1,16 @@
+{
+  "name": "core-phase0",
+  "cases": [
+    { "name": "uefi-1cpu", "firmware": "uefi", "smp": 1,
+      "expect": ["boot.base_revision", "boot.framebuffer", "lib.printk_format", "lib.memmove_overlap", "boot"] },
+    { "name": "bios-1cpu", "firmware": "bios", "smp": 1,
+      "expect": ["boot.base_revision", "boot.framebuffer", "boot"] },
+    { "name": "uefi-4cpu-v2baseline", "firmware": "uefi", "smp": 4, "cpu": "Nehalem",
+      "expect": ["boot"] },
+    { "name": "uefi-bootscreen", "firmware": "uefi", "cmdline": "lumen.test=hold",
+      "expect": ["boot"],
+      "screenshot": { "checks": [
+        { "at": [0.5, 0.5], "rgb": [255, 210, 122], "tol": 12 },
+        { "at": [0.02, 0.02], "rgb": [11, 16, 32], "tol": 16 } ] } }
+  ]
+}

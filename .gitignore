@@ -1,0 +1,8 @@
+/build/
+/deps/src/
+*.o
+*.d
+*.iso
+*.img
+__pycache__/
+/tests/out/

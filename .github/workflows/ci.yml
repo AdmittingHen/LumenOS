@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: MIT
+# Lumen OS CI (PLAN.md §2A.1): host unit tests, the SDL host screenshot test, the Lumen Core ISO
+# and its QEMU boot suite. KVM is enabled when the runner exposes it; otherwise QEMU uses TCG.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM if the runner has it
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+              | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+          if [ -w /dev/kvm ]; then echo "KVM: available"; else echo "KVM: not available, using TCG"; fi
+
+      - name: Install host packages
+        run: ./tools/setup-host.sh
+
+      - name: Cache pinned dependencies
+        uses: actions/cache@v4
+        with:
+          path: deps/src
+          key: deps-${{ runner.os }}-${{ hashFiles('deps/VERSIONS', 'tools/fetch-deps.sh') }}
+
+      - name: Fetch dependencies
+        run: ./tools/fetch-deps.sh
+
+      - name: License check
+        run: python3 tools/license-check.py
+
+      - name: Build
+        run: make -j"$(nproc)" all
+
+      - name: Test (make check)
+        run: make check
+
+      - name: Upload test results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: build/tests/
+          retention-days: 14
+
+      - name: Upload ISO
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumen-core-iso
+          path: build/lumen-core.iso
+          retention-days: 14
