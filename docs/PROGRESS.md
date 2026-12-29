@@ -49,5 +49,5 @@ Last updated: 2026-12-29.
 - [ ] C5 Polish  - [ ] C6 Performance  - [ ] C7 Docs  - [ ] C9 Video + recorder  - [ ] C10 Secure Boot
 
 ## Next up
-S3: design system first (docs/design-system.md + style sheet image), then the Lumen theme in libui and the
-compositor's decorations.
+S7: libauth (users, groups, password hashing, PAM-equivalent stack), then liblumenfs with the full §5.8 test
+program; then S4 (shell UI) on top of the themed libui.
