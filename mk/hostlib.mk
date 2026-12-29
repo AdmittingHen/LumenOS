@@ -2,8 +2,23 @@
 # Host builds of the shared libraries in shared/lib/<name>/: a normal variant for host programs and a
 # sanitizer variant (ASan + UBSan) for tests. Add a library by listing it in HOST_LIBS.
 
-HOST_LIBS     := liblbus libconf libpngw liblwp libkeymap
-SHARED_INC    := -I$(ROOT)/shared/include
+HOST_LIBS     := liblbus libconf libpngw liblwp libkeymap libauth
+SHARED_INC    := -I$(ROOT)/shared/include -I$(DEPS)/monocypher/src
+
+# Monocypher (BSD-2-Clause OR CC0): third-party, built with its own flags, not our warning set.
+MONOCYPHER_SRC     := $(DEPS)/monocypher/src/monocypher.c
+MONOCYPHER_LIB     := $(BUILD)/host/lib/libmonocypher.a
+MONOCYPHER_SAN_LIB := $(BUILD)/host-san/lib/libmonocypher.a
+MONOCYPHER_FLAGS   := -std=c99 -O2 -g -fPIC -w
+$(MONOCYPHER_LIB): $(MONOCYPHER_SRC)
+	@mkdir -p $(dir $@) $(BUILD)/host/obj/monocypher
+	@echo "  CC      monocypher"
+	@$(CC) $(MONOCYPHER_FLAGS) -c $< -o $(BUILD)/host/obj/monocypher/monocypher.o
+	@rm -f $@ && $(AR) rcs $@ $(BUILD)/host/obj/monocypher/monocypher.o
+$(MONOCYPHER_SAN_LIB): $(MONOCYPHER_SRC)
+	@mkdir -p $(dir $@) $(BUILD)/host-san/obj/monocypher
+	@$(CC) $(MONOCYPHER_FLAGS) $(HOST_SAN) -c $< -o $(BUILD)/host-san/obj/monocypher/monocypher.o
+	@rm -f $@ && $(AR) rcs $@ $(BUILD)/host-san/obj/monocypher/monocypher.o
 
 $(BUILD)/host/obj/%.o: $(ROOT)/shared/lib/%.c
 	@mkdir -p $(dir $@)

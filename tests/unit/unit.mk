@@ -5,7 +5,7 @@
 
 UNIT_SRCS := $(wildcard $(ROOT)/tests/unit/test_*.c)
 UNIT_BINS := $(patsubst $(ROOT)/tests/unit/%.c,$(BUILD)/tests/unit/%,$(UNIT_SRCS))
-UNIT_LIBS := $(foreach l,$(HOST_LIBS),$($(l)_SAN_LIB))
+UNIT_LIBS := $(foreach l,$(HOST_LIBS),$($(l)_SAN_LIB)) $(MONOCYPHER_SAN_LIB)
 
 $(BUILD)/tests/unit/test_printk: $(ROOT)/tests/unit/test_printk.c $(ROOT)/core/kernel/lib/printk.c
 	@mkdir -p $(dir $@)

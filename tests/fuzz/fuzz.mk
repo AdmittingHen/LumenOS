@@ -3,7 +3,7 @@
 # (short in `make check`; the nightly CI job runs them longer). Corpora live in build/fuzz/<target>/.
 
 FUZZ_SECONDS ?= 10
-FUZZ_TARGETS := fuzz_lbus_msg fuzz_lbus_text fuzz_conf fuzz_lwp
+FUZZ_TARGETS := fuzz_lbus_msg fuzz_lbus_text fuzz_conf fuzz_lwp fuzz_accounts fuzz_phc
 FUZZ_BINS := $(patsubst %,$(BUILD)/fuzz/%,$(FUZZ_TARGETS))
 FUZZ_FLAGS := -std=c17 -O1 -g -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined -D_GNU_SOURCE
 
@@ -18,6 +18,11 @@ $(BUILD)/fuzz/fuzz_conf: $(ROOT)/tests/fuzz/fuzz_conf.c $(libconf_SRCS)
 	@$(CC) $(FUZZ_FLAGS) $(SHARED_INC) $^ -o $@
 
 $(BUILD)/fuzz/fuzz_lwp: $(ROOT)/tests/fuzz/fuzz_lwp.c $(liblwp_SRCS)
+	@mkdir -p $(dir $@)
+	@echo "  FUZZ    $(notdir $@)"
+	@$(CC) $(FUZZ_FLAGS) $(SHARED_INC) $^ -o $@
+
+$(BUILD)/fuzz/fuzz_accounts $(BUILD)/fuzz/fuzz_phc: $(BUILD)/fuzz/%: $(ROOT)/tests/fuzz/%.c $(libauth_SRCS) $(MONOCYPHER_SRC)
 	@mkdir -p $(dir $@)
 	@echo "  FUZZ    $(notdir $@)"
 	@$(CC) $(FUZZ_FLAGS) $(SHARED_INC) $^ -o $@

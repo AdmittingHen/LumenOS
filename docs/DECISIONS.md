@@ -75,3 +75,15 @@ Format: date — decision — alternatives — reason. Newest at the bottom.
   ghost and destructive. — Default secondary. — Matches LVGL's convention, so third-party LVGL code looks right.
 - 2026-12-29 — **Appearance lives in `$XDG_CONFIG_HOME/lumen/appearance.conf`, with env overrides**; live switching
   through `lumen_theme_set` (compositor: `appearance` control command). Bus broadcast of changes comes with S4.
+- 2026-12-29 — **libauth parses account files strictly and never rewrites a file it could not parse.** — Tolerant
+  parsing that skips bad lines. — Skipping lines silently drops accounts on the next save; a hard error with a line
+  number is recoverable, data loss is not.
+- 2026-12-29 — **Argon2id defaults m=64 MiB, t=3, p=1** (RFC 9106 second recommendation; Monocypher computes lanes
+  sequentially, so p>1 only costs time). Stored-hash parameters are bounded (m ≤ 1 GiB, t ≤ 64, p ≤ 16).
+- 2026-12-29 — **Locked accounts report LOCKED only to the correct password; unknown users cost a dummy hash.** —
+  Report locked/unknown immediately. — Neither state leaks to someone guessing.
+- 2026-12-29 — **Faillog records existing users only.** — Record every name tried. — Unbounded growth from guesses;
+  documented the smaller leak in docs/auth.md.
+- 2026-12-29 — **lsudo timestamps use CLOCK_BOOTTIME + boot id**, not wall-clock time. — mtime. — Changing the clock
+  must not extend a timestamp, and a reboot must invalidate it.
+- 2026-12-29 — **Monocypher is built with its own flags (`-w`)**, outside our warning set, as third-party code.
