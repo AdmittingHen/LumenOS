@@ -39,3 +39,9 @@ check-integration: check-lwp-session
 check-lwp-session: $(LWP_DEMO_APP) $(LWP_SESSION_TEST)
 	@mkdir -p $(BUILD)/tests/screens
 	@$(LWP_SESSION_TEST) $(LWP_DEMO_APP) $(BUILD)/tests/screens
+
+# Compositor (S2): the real compositor (headless PAL, sanitizers) drives the real LVGL demo app.
+check-integration: check-compositor
+check-compositor: $(COMP_HEADLESS_SAN_BIN) $(LWP_DEMO_APP)
+	@mkdir -p $(BUILD)/tests/screens
+	@python3 $(ROOT)/tests/integration/test_compositor.py $(COMP_HEADLESS_SAN_BIN) $(LWP_DEMO_APP) $(BUILD)/tests/screens

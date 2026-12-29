@@ -24,7 +24,11 @@ The authoritative design is PLAN.md §5. This file records what actually exists 
   - `libui` — LVGL apps in LWP windows (one lv_display per window, double-buffered shared memory, input devices).
     Links against `liblvgl.a`, the LVGL build without platform drivers (`mk/lvgl.mk`); the host preview uses
     `liblvgl-sdl.a`.
-- **Services:** `lbusd` (`shared/services/lbusd/`): the bus daemon — see [lbus.md](lbus.md).
+- **Services:**
+  - `lbusd` (`shared/services/lbusd/`): the bus daemon — see [lbus.md](lbus.md).
+  - `lumen-compositor` (`shared/services/compositor/`): display server and window manager — see [compositor.md](compositor.md).
+- **PAL backends (`shared/pal/`):** `headless` (tests), `host-sdl` (developer machine); API in `shared/include/lumen/pal.h`.
+  - `libkeymap` — keyboard layouts (evdev keycodes to keysyms and text), HID-to-evdev translation.
 - **CLI:** `lbusctl` (`shared/cli/lbusctl/`).
 - **Tests:** unit (`tests/unit`), integration with real processes (`tests/integration`), libFuzzer targets
   (`tests/fuzz`), QEMU boot suites (`tests/boot`); see [harness.md](harness.md).

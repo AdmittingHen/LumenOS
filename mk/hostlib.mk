@@ -2,7 +2,7 @@
 # Host builds of the shared libraries in shared/lib/<name>/: a normal variant for host programs and a
 # sanitizer variant (ASan + UBSan) for tests. Add a library by listing it in HOST_LIBS.
 
-HOST_LIBS     := liblbus libconf libpngw liblwp
+HOST_LIBS     := liblbus libconf libpngw liblwp libkeymap
 SHARED_INC    := -I$(ROOT)/shared/include
 
 $(BUILD)/host/obj/%.o: $(ROOT)/shared/lib/%.c

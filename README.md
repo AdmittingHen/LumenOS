@@ -19,7 +19,8 @@ the same package manager. The full specification is in [PLAN.md](PLAN.md); curre
 ```sh
 tools/setup-host.sh      # install host packages (Ubuntu/Debian, Fedora, Arch)
 tools/fetch-deps.sh      # fetch pinned dependencies into deps/src and build Limine
-make host                # desktop as an SDL window on your dev machine
+make host                # LVGL host preview (SDL)
+make compositor          # the compositor; run build/host/bin/lumen-compositor --exec <app>
 make core-iso            # build/lumen-core.iso
 make run-core            # boot it in QEMU (UEFI)
 make check               # all tests available at the current stage

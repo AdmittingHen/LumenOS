@@ -43,3 +43,16 @@ Format: date — decision — alternatives — reason. Newest at the bottom.
 - 2026-12-29 — **Keyboard focus groups follow the "current" window**: widgets join the group of the window most
   recently created or made current. — A group per widget tree, found by walking parents. — LVGL adds new widgets to
   the default group; switching the default per window is simple and predictable.
+- 2026-12-29 — **The compositor's scene graph is LVGL** (one lv_display per output, windows as image objects
+  inside frame objects). — A hand-written compositor with its own blitter. — LVGL already does damage tracking,
+  clipping, stacking, shadows and rounded corners, and the S2b effects (opacity, transforms, blur) are LVGL styles.
+  Our own SIMD blits can replace hot paths later (C6).
+- 2026-12-29 — **Resizes apply on the first commit at the new size**, not on ACK_CONFIGURE. — Apply on ack. — The
+  screenshots showed an empty frame between ack and the next commit; keeping the old content avoids the flash.
+- 2026-12-29 — **Keyboard layouts live in the compositor** (`libkeymap`); PAL backends only report evdev keycodes. —
+  Backends translating keys. — One layout implementation for every backend (SDL, evdev, Core), as libxkbcommon does
+  on Linux desktops.
+- 2026-12-29 — **A window belongs to one output** (by its centre) in S2. — Drawing windows across outputs. — Simpler;
+  spanning comes with the multi-monitor work in S2b/B4 if needed.
+- 2026-12-29 — **Tests drive the compositor through a control socket** that only exists with `--control`. — Driving
+  it over the Lumen Bus. — No daemon needed for compositor tests; the bus interface for the shell comes in S4.

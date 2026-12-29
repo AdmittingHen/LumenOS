@@ -18,6 +18,7 @@ include mk/iso.mk
 include shared/pal/host-sdl/host.mk
 include shared/services/lbusd/lbusd.mk
 include shared/cli/lbusctl/lbusctl.mk
+include shared/services/compositor/compositor.mk
 include tests/unit/unit.mk
 include tests/integration/integration.mk
 include tests/fuzz/fuzz.mk
@@ -35,7 +36,7 @@ help:
 	@echo "  check         every test available at this stage; check-quick for a fast subset"
 	@echo "  clean         remove build/"
 
-all: host core-iso $(LBUSD_BIN) $(LBUSCTL_BIN)
+all: host core-iso $(LBUSD_BIN) $(LBUSCTL_BIN) compositor
 
 deps:
 	@$(ROOT)/tools/fetch-deps.sh
