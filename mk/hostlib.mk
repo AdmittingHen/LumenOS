@@ -2,7 +2,7 @@
 # Host builds of the shared libraries in shared/lib/<name>/: a normal variant for host programs and a
 # sanitizer variant (ASan + UBSan) for tests. Add a library by listing it in HOST_LIBS.
 
-HOST_LIBS     := liblbus libconf libpngw liblwp libkeymap libauth
+HOST_LIBS     := liblbus libconf libpngw liblwp libkeymap libauth liblumenfs
 SHARED_INC    := -I$(ROOT)/shared/include -I$(DEPS)/monocypher/src
 
 # Monocypher (BSD-2-Clause OR CC0): third-party, built with its own flags, not our warning set.
