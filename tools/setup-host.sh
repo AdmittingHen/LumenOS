@@ -5,9 +5,11 @@ set -euo pipefail
 SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO="sudo"
 
 if command -v apt-get >/dev/null; then
-  $SUDO apt-get update -qq
-  $SUDO apt-get install -y -qq clang lld llvm libclang-rt-dev nasm make python3 git \
-    xorriso mtools qemu-system-x86 ovmf libsdl2-dev autoconf automake \
+  export DEBIAN_FRONTEND=noninteractive
+  APT_OPTS="-o Acquire::Retries=3 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS update -qq
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y -qq --no-install-recommends clang lld llvm libclang-rt-dev nasm make python3 git \
+    xorriso mtools qemu-system-x86 ipxe-qemu ovmf libsdl2-dev autoconf automake \
     flex bison bc libelf-dev libssl-dev cpio libfuse3-dev meson ninja-build pkg-config xvfb musl-tools
 elif command -v dnf >/dev/null; then
   $SUDO dnf install -y clang lld llvm compiler-rt nasm make python3 git xorriso mtools \

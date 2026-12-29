@@ -31,7 +31,13 @@ jobs:
           if [ -w /dev/kvm ]; then echo "KVM: available"; else echo "KVM: not available, using TCG"; fi
 
       - name: Install host packages
-        run: ./tools/setup-host.sh
+        timeout-minutes: 15
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          # man-db's trigger can take many minutes on hosted runners; we never need man pages in CI.
+          sudo rm -f /var/lib/man-db/auto-update
+          ./tools/setup-host.sh
 
       - name: Cache pinned dependencies
         uses: actions/cache@v4
