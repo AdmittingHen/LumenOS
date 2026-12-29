@@ -36,6 +36,7 @@ typedef struct lfs_mkfs_opts {
     uint32_t journal_blocks;   /* 0: default (1/64 of the volume, 256..16384) */
     uint32_t data_mode;        /* LFS_DATA_ORDERED or LFS_DATA_JOURNAL */
     int64_t time;              /* creation time; 0: now() */
+    uint32_t root_uid, root_gid; /* owner of the root directory */
 } lfs_mkfs_opts;
 
 int lfs_mkfs(const lfs_bdev *dev, const lfs_mkfs_opts *opts);

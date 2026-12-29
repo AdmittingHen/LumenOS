@@ -196,6 +196,10 @@ int lfs_mkfs(const lfs_bdev *dev, const lfs_mkfs_opts *o)
             memset(&in, 0, sizeof(in));
             in.mode = modes[i];
             in.links = 2;
+            if (dirs[i] == LFS_ROOT_INO && o) {
+                in.uid = o->root_uid;
+                in.gid = o->root_gid;
+            }
             in.atime = in.mtime = in.ctime = in.btime = now;
             in.atime_ns = in.mtime_ns = in.ctime_ns = in.btime_ns = ns;
             in.generation = 1;

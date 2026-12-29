@@ -8,7 +8,8 @@
 static void usage(void)
 {
     fprintf(stderr, "usage: mkfs.lumenfs [-L label] [-U uuid] [-S seed] [-i bytes-per-inode] [-J journal-blocks]\n"
-                    "                    [-j] [-q] device|image [size]\n"
+                    "                    [-R uid:gid] [-j] [-q] device|image [size]\n"
+                    "  -R uid:gid  owner of the root directory (default 0:0)\n"
                     "  -j        data=journal by default (ordered otherwise)\n"
                     "  -S 0      fixed hash seed and timestamps (reproducible images, tests and docs)\n"
                     "  size      create or extend an image file (K/M/G/T suffixes)\n");
@@ -37,7 +38,7 @@ int main(int argc, char **argv)
     memset(&o, 0, sizeof(o));
     bool have_uuid = false, fixed = false, quiet = false;
     int c;
-    while ((c = getopt(argc, argv, "L:U:S:i:J:jqh")) != -1) {
+    while ((c = getopt(argc, argv, "L:U:S:i:J:R:jqh")) != -1) {
         switch (c) {
         case 'L':
             if (strlen(optarg) >= 64) {
@@ -63,6 +64,12 @@ int main(int argc, char **argv)
         case 'i': o.bytes_per_inode = (uint32_t)parse_size(optarg); break;
         case 'J': o.journal_blocks = (uint32_t)strtoul(optarg, NULL, 10); break;
         case 'j': o.data_mode = LFS_DATA_JOURNAL; break;
+        case 'R':
+            if (sscanf(optarg, "%u:%u", &o.root_uid, &o.root_gid) != 2) {
+                fprintf(stderr, "mkfs.lumenfs: -R wants uid:gid\n");
+                return 2;
+            }
+            break;
         case 'q': quiet = true; break;
         default: usage();
         }

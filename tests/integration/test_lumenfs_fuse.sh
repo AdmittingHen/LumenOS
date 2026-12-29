@@ -10,7 +10,7 @@ mkdir "$T/mnt"
 if [ ! -c /dev/fuse ] || ! command -v fusermount3 >/dev/null; then
     echo "[TEST] integration.lumenfs_fuse PASS (skipped: no FUSE on this host)"; exit 0
 fi
-"$BIN/mkfs.lumenfs" -q "$T/img" 256M || { echo "[TEST] integration.lumenfs_fuse FAIL (mkfs)"; exit 1; }
+"$BIN/mkfs.lumenfs" -q -R "$(id -u):$(id -g)" "$T/img" 256M || { echo "[TEST] integration.lumenfs_fuse FAIL (mkfs)"; exit 1; }
 "$BIN/lumenfs-fuse" "$T/img" "$T/mnt" -f >"$T/log" 2>&1 &
 PID=$!
 for _ in $(seq 50); do mountpoint -q "$T/mnt" && break; sleep 0.1; done
