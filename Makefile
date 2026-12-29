@@ -12,6 +12,7 @@ DEPS  := $(ROOT)/deps/src
 include mk/toolchain.mk
 include mk/lvgl.mk
 include mk/hostlib.mk
+include shared/lib/libui/libui.mk
 include core/kernel/kernel.mk
 include mk/iso.mk
 include shared/pal/host-sdl/host.mk

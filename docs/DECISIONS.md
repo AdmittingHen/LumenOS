@@ -28,3 +28,18 @@ Format: date — decision — alternatives — reason. Newest at the bottom.
   the integration test caught a use-after-free from exactly that.
 - 2026-12-29 — **Fuzzers run in `make check`** (10 s each) and get longer runs in the nightly job. — Nightly only.
   — The text fuzzer found a round-trip bug (`+inf`) within seconds, so short runs on every push pay off.
+- 2026-12-29 — **LWP buffers are allocated by the client** (sealed memfds), not by the compositor as PLAN §5.1
+  first said. — Compositor-allocated buffers. — Resizing is simpler when the client creates buffers at the size it
+  acknowledges (the Wayland model). The compositor requires `F_SEAL_SHRINK`, so a client cannot shrink a mapped buffer
+  and crash the compositor with SIGBUS. PLAN §5.1 updated.
+- 2026-12-29 — **Commits match the most recently acknowledged CONFIGURE**, not the most recently sent one. — Strict
+  "current size". — Frames already in flight when a resize is sent are legitimate; the end-to-end test hit exactly
+  that race.
+- 2026-12-29 — **libui renders each window as its own lv_display in DIRECT mode with two shared buffers**, holding
+  `lv_display_flush_ready` until the compositor releases the next buffer. — PARTIAL mode with a copy into shared
+  memory. — No extra copy; LVGL's own buffer sync keeps both buffers current.
+- 2026-12-29 — **HiDPI scaling is deferred to S2/S3** (the scale is already carried in WELCOME/CONFIGURE). — Doing it
+  in S1. — It needs the compositor and the theme's size tokens to be meaningful.
+- 2026-12-29 — **Keyboard focus groups follow the "current" window**: widgets join the group of the window most
+  recently created or made current. — A group per widget tree, found by walking parents. — LVGL adds new widgets to
+  the default group; switching the default per window is simple and predictable.

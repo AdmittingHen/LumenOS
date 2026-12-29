@@ -19,6 +19,11 @@ The authoritative design is PLAN.md §5. This file records what actually exists 
   - `liblbus` — Lumen Bus client library (values, codec, text form, connections, exported objects).
   - `libconf` — INI configuration files.
   - `libpngw` — minimal PNG writer for screenshots.
+  - `liblwp` — Lumen Window Protocol: codec, non-blocking connections with fd passing, sealed memfd buffers
+    ([lwp.md](lwp.md)).
+  - `libui` — LVGL apps in LWP windows (one lv_display per window, double-buffered shared memory, input devices).
+    Links against `liblvgl.a`, the LVGL build without platform drivers (`mk/lvgl.mk`); the host preview uses
+    `liblvgl-sdl.a`.
 - **Services:** `lbusd` (`shared/services/lbusd/`): the bus daemon — see [lbus.md](lbus.md).
 - **CLI:** `lbusctl` (`shared/cli/lbusctl/`).
 - **Tests:** unit (`tests/unit`), integration with real processes (`tests/integration`), libFuzzer targets

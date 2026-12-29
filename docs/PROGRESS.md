@@ -19,7 +19,9 @@ Last updated: 2026-12-29.
 
 ## Track S — Shared desktop (host SDL)
 - [x] S0 Lumen Bus — `liblbus`, `lbusd`, `lbusctl`, activation, policy; unit + integration tests, 3 fuzzers (docs/lbus.md)
-- [ ] S1 libui + LWP  - [ ] S2 Compositor/WM part 1  - [ ] S2b effects/overview
+- [x] S1 libui + LWP — docs/lwp.md, `liblwp` (codec, connections, sealed memfd buffers), `libui` (LVGL windows),
+      end-to-end test with a real LVGL app (frames, click, typing, resize, close), fuzzer
+- [ ] S2 Compositor/WM part 1  - [ ] S2b effects/overview
 - [ ] S3 Design system + theme (docs/design-system.md first)  - [ ] S4 Shell UI  - [ ] S4b Launcher search + indexer
 - [ ] S4c Platform services  - [ ] S5 Apps first pass  - [ ] S6 System Settings
 - [ ] S7 Libraries — [x] libconf (with fuzzer)  [ ] libauth  [ ] liblumenfs  [ ] libfat  [ ] libgpt  [ ] libpkg  [ ] libhttp  - [ ] S8 Browser first pass
@@ -44,4 +46,5 @@ Last updated: 2026-12-29.
 - [ ] C5 Polish  - [ ] C6 Performance  - [ ] C7 Docs  - [ ] C9 Video + recorder  - [ ] C10 Secure Boot
 
 ## Next up
-S1: liblwp (window protocol) + libui (LVGL in an app window over shared memory), then S2 compositor.
+S2: `lumen-compositor` on the host PAL (SDL): compositing LWP windows, decorations, move/resize, focus,
+placement, quick tiling, virtual desktops, window menu, multi-output model.

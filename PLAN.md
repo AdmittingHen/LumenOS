@@ -284,8 +284,8 @@ lumen/
 - **Multi-process desktop.** `lumen-compositor` owns the display and input devices. Every app is a
   separate process with its own LVGL instance.
 - An app creates a window through **LWP (Lumen Window Protocol)** over a Unix domain socket at
-  `/run/lumen/compositor.sock`. The compositor allocates a **shared-memory buffer** (`memfd`/`shm_open`)
-  and passes the fd to the app with `SCM_RIGHTS`.
+  `$XDG_RUNTIME_DIR/lumen/compositor.sock`. The app allocates **sealed shared-memory buffers** (`memfd`)
+  and passes the fds to the compositor with `SCM_RIGHTS` (spec: docs/lwp.md).
 - The app's LVGL display driver renders into that buffer (ARGB8888, double-buffered). In `flush_cb` it
   sends `COMMIT{damage rects}`. The compositor composites damaged regions with decorations, shadows
   (LVGL 9.5 drop-shadow/blur where cheap), the cursor, and the shell layers, then flushes to the PAL display.
