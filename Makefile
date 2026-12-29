@@ -7,14 +7,19 @@ DEPS  := $(ROOT)/deps/src
 
 .DEFAULT_GOAL := help
 .PHONY: help all deps doctor host run-host core-iso run-core run-core-bios check check-quick \
-        check-unit check-host check-core clean distclean
+        check-unit check-host check-core check-integration check-fuzz clean distclean
 
 include mk/toolchain.mk
 include mk/lvgl.mk
+include mk/hostlib.mk
 include core/kernel/kernel.mk
 include mk/iso.mk
 include shared/pal/host-sdl/host.mk
+include shared/services/lbusd/lbusd.mk
+include shared/cli/lbusctl/lbusctl.mk
 include tests/unit/unit.mk
+include tests/integration/integration.mk
+include tests/fuzz/fuzz.mk
 
 QEMU_TEST := python3 $(ROOT)/tools/qemu-test.py
 
@@ -29,7 +34,7 @@ help:
 	@echo "  check         every test available at this stage; check-quick for a fast subset"
 	@echo "  clean         remove build/"
 
-all: host core-iso
+all: host core-iso $(LBUSD_BIN) $(LBUSCTL_BIN)
 
 deps:
 	@$(ROOT)/tools/fetch-deps.sh
@@ -54,10 +59,10 @@ check-host: $(HOST_BIN)
 check-core: $(CORE_ISO)
 	@$(QEMU_TEST) suite --iso $(CORE_ISO) --suite $(ROOT)/tests/boot/core-phase0.json --out $(BUILD)/tests
 
-check-quick: check-unit $(CORE_ISO)
+check-quick: check-unit check-integration $(CORE_ISO)
 	@$(QEMU_TEST) suite --iso $(CORE_ISO) --suite $(ROOT)/tests/boot/core-phase0.json --out $(BUILD)/tests --quick
 
-check: check-unit check-host check-core
+check: check-unit check-integration check-fuzz check-host check-core
 	@echo "make check: all passed"
 
 clean:

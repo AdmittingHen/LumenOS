@@ -18,10 +18,11 @@ Last updated: 2026-12-29.
 - [ ] Stage 3: real hardware (later)
 
 ## Track S — Shared desktop (host SDL)
-- [ ] S0 Lumen Bus  - [ ] S1 libui + LWP  - [ ] S2 Compositor/WM part 1  - [ ] S2b effects/overview
+- [x] S0 Lumen Bus — `liblbus`, `lbusd`, `lbusctl`, activation, policy; unit + integration tests, 3 fuzzers (docs/lbus.md)
+- [ ] S1 libui + LWP  - [ ] S2 Compositor/WM part 1  - [ ] S2b effects/overview
 - [ ] S3 Design system + theme (docs/design-system.md first)  - [ ] S4 Shell UI  - [ ] S4b Launcher search + indexer
 - [ ] S4c Platform services  - [ ] S5 Apps first pass  - [ ] S6 System Settings
-- [ ] S7 Libraries (libconf, libauth, liblumenfs, libfat, libgpt, libpkg, libhttp)  - [ ] S8 Browser first pass
+- [ ] S7 Libraries — [x] libconf (with fuzzer)  [ ] libauth  [ ] liblumenfs  [ ] libfat  [ ] libgpt  [ ] libpkg  [ ] libhttp  - [ ] S8 Browser first pass
 - [ ] S9 Theming + icon set  - [ ] S10 App suite to full parity  - [ ] S11 Greeter  - [ ] S12 Polish
 - [ ] Gate S
 
@@ -43,4 +44,4 @@ Last updated: 2026-12-29.
 - [ ] C5 Polish  - [ ] C6 Performance  - [ ] C7 Docs  - [ ] C9 Video + recorder  - [ ] C10 Secure Boot
 
 ## Next up
-S0 (Lumen Bus): wire format, `lbusd`, `liblbus`, `lbusctl`, activation, fuzzing.
+S1: liblwp (window protocol) + libui (LVGL in an app window over shared memory), then S2 compositor.

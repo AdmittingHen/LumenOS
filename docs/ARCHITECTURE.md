@@ -14,4 +14,12 @@ The authoritative design is PLAN.md §5. This file records what actually exists 
   framebuffer and runs self-tests in test mode. No memory management, interrupts or scheduling yet (A1+).
 - **Host preview (`shared/pal/host-sdl/`):** LVGL in an SDL window with a placeholder screen; `--screenshot`
   renders headless and writes a PNG through `shared/lib/libpngw`.
-- **Tests:** see [harness.md](harness.md).
+- **Shared libraries (`shared/lib/`)** are built twice for the host: normal (`build/host/lib`) and with
+  ASan+UBSan (`build/host-san/lib`) for tests (`mk/hostlib.mk`).
+  - `liblbus` — Lumen Bus client library (values, codec, text form, connections, exported objects).
+  - `libconf` — INI configuration files.
+  - `libpngw` — minimal PNG writer for screenshots.
+- **Services:** `lbusd` (`shared/services/lbusd/`): the bus daemon — see [lbus.md](lbus.md).
+- **CLI:** `lbusctl` (`shared/cli/lbusctl/`).
+- **Tests:** unit (`tests/unit`), integration with real processes (`tests/integration`), libFuzzer targets
+  (`tests/fuzz`), QEMU boot suites (`tests/boot`); see [harness.md](harness.md).

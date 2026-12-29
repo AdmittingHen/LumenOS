@@ -17,3 +17,14 @@ Format: date — decision — alternatives — reason. Newest at the bottom.
 - 2026-12-29 — CI step order for KVM: the udev rule is applied, but `/dev/kvm` only became writable by the time
   the tests ran, so the harness detects KVM itself at run time (it did use KVM on `ubuntu-24.04`). — Failing the job
   when KVM is missing. — GitHub does not officially support nested virtualization, so TCG must stay a working fallback.
+- 2026-12-29 — **Lumen Bus has its own wire format** (self-describing tagged values) instead of the D-Bus wire
+  protocol. — Reusing D-Bus (sd-bus/libdbus). — D-Bus libraries are GPL/LGPL or systemd-bound and too large to
+  port to Lumen Core; a tagged format is simpler to validate and fuzz. Linux apps still get D-Bus on Lumen Linux
+  through `lbus-dbus-bridge` (§5.9).
+- 2026-12-29 — **Maps capped at 4096 entries** (arrays stay at 1,000,000). — Hashing map keys. — Duplicate-key
+  checks are linear; the cap keeps a hostile message from costing quadratic time. Large collections use arrays.
+- 2026-12-29 — **lbusd cleans up dead connections only from the main loop** (`conn_kill` just marks them). —
+  Immediate cleanup. — Cleanup can be triggered from inside a delivery while names or queues are being walked;
+  the integration test caught a use-after-free from exactly that.
+- 2026-12-29 — **Fuzzers run in `make check`** (10 s each) and get longer runs in the nightly job. — Nightly only.
+  — The text fuzzer found a round-trip bug (`+inf`) within seconds, so short runs on every push pay off.
