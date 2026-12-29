@@ -24,7 +24,7 @@ Last updated: 2026-12-29.
 - [x] S2 Compositor/WM part 1 — `lumen-compositor` (headless + SDL PAL), LVGL scene, decorations, move/resize,
       focus/stacking, placement, maximize, quick tiling (keys + edge snap), desktops, window menu, Alt+Tab, minimize,
       fullscreen, keep-above, pings; scripted test with screenshots (docs/compositor.md)
-- [ ]  - [ ] S2b effects/overview
+- [ ] S2b effects/overview
 - [ ] S3 Design system + theme (docs/design-system.md first)  - [ ] S4 Shell UI  - [ ] S4b Launcher search + indexer
 - [ ] S4c Platform services  - [ ] S5 Apps first pass  - [ ] S6 System Settings
 - [ ] S7 Libraries — [x] libconf (with fuzzer)  [ ] libauth  [ ] liblumenfs  [ ] libfat  [ ] libgpt  [ ] libpkg  [ ] libhttp  - [ ] S8 Browser first pass
